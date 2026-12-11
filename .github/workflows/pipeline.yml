@@ -1,0 +1,74 @@
+name: Données et modèle
+
+# Télécharge les derniers mois publiés par BTS, entraîne et évalue le modèle,
+# puis publie les artefacts dans la release « model-latest » (utilisée par la démo).
+on:
+  workflow_dispatch:
+    inputs:
+      months:
+        description: Nombre de mois à utiliser
+        default: "12"
+  schedule:
+    - cron: "23 4 14 * *" # chaque mois, après la publication des nouvelles données
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[pipeline]"
+
+      - name: Mois déjà téléchargés
+        uses: actions/cache@v4
+        with:
+          path: data/clean
+          key: bts-${{ github.run_id }}
+          restore-keys: bts-
+
+      - name: Téléchargement BTS
+        run: python -m flightdelay.download --months "${{ inputs.months || '12' }}" --out data/clean
+
+      - name: Entraînement et évaluation
+        run: python -m flightdelay.train --data data/clean --out artifacts
+
+      - name: Résumé
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          m = json.load(open("artifacts/metrics.json"))
+          print(f"### Modèle entraîné sur {m['months']['train'][0]} → {m['months']['train'][-1]}, testé sur {m['months']['test']}")
+          print("| | AUC | PR-AUC | Brier |\n|---|---|---|---|")
+          for name, key in (("Modèle LightGBM", "model"), ("Règle simple compagnie × heure", "baseline_carrier_hour")):
+              s = m[key]
+              print(f"| {name} | {s['roc_auc']} | {s['pr_auc']} | {s['brier']} |")
+          print(f"\nTaux de retard du mois de test : {m['base_rate_test']:.1%} ; parmi les 10 % de vols les plus risqués : {m['top10_late_rate']:.1%}")
+          PY
+          ls -la artifacts artifacts/lookups
+
+      - name: Publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar -czf model-artifacts.tar.gz -C artifacts .
+          if ! gh release view model-latest >/dev/null 2>&1; then
+            gh release create model-latest --title "Modèle et données de démo" --notes "Mis à jour automatiquement par le workflow « Données et modèle »." --latest=false
+          fi
+          gh release upload model-latest model-artifacts.tar.gz artifacts/metrics.json --clobber
+
+      - name: Redéploiement de la démo
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        if: env.HOOK != ''
+        run: curl -fsS -X POST "$HOOK" > /dev/null
