@@ -1,0 +1,67 @@
+import { matchAirports } from "./airports";
+import type { MapAirport } from "./api";
+import { num, pct } from "./format";
+import { translate } from "./i18n";
+import { oneIn, riskColor, riskLevel } from "./risk";
+
+const ap = (code: string, city: string, name: string, flights: number): MapAirport => ({ code, city, name, flights, lat: 0, lon: 0, late: 0.2 });
+const AIRPORTS = [
+  ap("ORD", "Chicago, IL", "Chicago O'Hare International Airport", 31805),
+  ap("MDW", "Chicago, IL", "Chicago Midway International Airport", 6000),
+  ap("LGA", "New York, NY", "La Guardia Airport", 10483),
+  ap("SJU", "San Juan, PR", "Luis Munoz Marin International Airport", 2000),
+  ap("SJC", "San Jose, CA", "Norman Y. Mineta San José International Airport", 3000),
+];
+
+describe("échelle du risque", () => {
+  it("va du vert d'eau au magenta", () => {
+    expect(riskColor(0.05)).toBe("#0e9f8e");
+    expect(riskColor(0.25)).toBe("#e19a2e");
+    expect(riskColor(0.6)).toBe("#c8326b");
+    expect(riskColor(0.2)).not.toBe(riskColor(0.3));
+  });
+
+  it("compare le risque à la moyenne", () => {
+    expect(riskLevel(0.4, 0.23)).toBe("high");
+    expect(riskLevel(0.28, 0.23)).toBe("medium");
+    expect(riskLevel(0.1, 0.23)).toBe("low");
+  });
+
+  it("exprime le risque en « 1 vol sur n »", () => {
+    expect(oneIn(0.28)).toBe(4);
+    expect(oneIn(0.5)).toBe(2);
+    expect(oneIn(0)).toBe(100);
+  });
+});
+
+describe("recherche d'aéroport", () => {
+  it("met le code exact en premier", () => {
+    expect(matchAirports(AIRPORTS, "lga")[0].code).toBe("LGA");
+  });
+
+  it("trouve par ville, les plus fréquentés d'abord", () => {
+    expect(matchAirports(AIRPORTS, "chic").map((a) => a.code)).toEqual(["ORD", "MDW"]);
+  });
+
+  it("ignore les accents", () => {
+    expect(matchAirports(AIRPORTS, "san jose").map((a) => a.code)).toEqual(["SJC"]);
+    expect(matchAirports(AIRPORTS, "José").map((a) => a.code)).toEqual(["SJC"]);
+  });
+
+  it("propose les plus grands aéroports quand le champ est vide", () => {
+    expect(matchAirports(AIRPORTS, "", 2)).toHaveLength(2);
+  });
+});
+
+describe("formats et traductions", () => {
+  it("écrit les pourcentages à la française ou à l'anglaise, sans coupure", () => {
+    expect(pct(0.229, "fr", 1)).toBe("22,9 %");
+    expect(pct(0.229, "en", 1)).toBe("22.9%");
+    expect(num(31805, "fr")).toBe("31 805");
+  });
+
+  it("remplit les variables", () => {
+    expect(translate("fr", "airport.predict", { code: "ORD" })).toBe("Prédire un vol depuis ORD");
+    expect(translate("en", "airport.predict", { code: "ORD" })).toBe("Predict a flight from ORD");
+  });
+});
