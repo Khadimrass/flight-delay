@@ -12,6 +12,7 @@ import gc
 import json
 from dataclasses import dataclass
 from datetime import date as Date
+from functools import lru_cache
 from pathlib import Path
 
 import lightgbm as lgb
@@ -30,6 +31,8 @@ CARRIER_NAMES = {
     "ZW": "Air Wisconsin",
 }  # fmt: skip
 
+DAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]  # fmt: skip
 DAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]  # fmt: skip
 
@@ -67,6 +70,22 @@ class Predictor:
         self.lookups = {p.stem: pd.read_parquet(p) for p in (folder / "lookups").glob("*.parquet")}
         self.categories = self.meta["categories"]
         self.cities = dict(zip(self.lookups["airports"]["code"], self.lookups["airports"]["city"], strict=True))
+        self._build_geo()
+        keys = {"origin_hour": ["origin", "dow", "dep_hour"], "dest_hour": ["dest", "dow", "arr_hour"],
+                "origin_day": ["origin", "dow"], "carrier_leg": ["carrier", "dep_hour"]}  # fmt: skip
+        self._typical = {}
+        for table, cols in keys.items():
+            t = self.lookups[table]
+            key_cols = [
+                t[c].astype(str)
+                if t[c].dtype == object or str(t[c].dtype) in ("string", "category")
+                else t[c].astype(int)
+                for c in cols
+            ]
+            keys_list = list(zip(*(k.tolist() for k in key_cols), strict=True))
+            self._typical[table] = {
+                (*k, c): v for c in t.columns if c not in cols for k, v in zip(keys_list, t[c].tolist(), strict=True)
+            }
 
     # ---------- calcul ----------
 
@@ -79,12 +98,13 @@ class Predictor:
         contrib = self.booster.predict(X, pred_contrib=True)
         return self.calibrate(raw), contrib
 
-    def explain(self, row: pd.Series, contrib: np.ndarray, top: int = 6) -> list[Factor]:
+    def explain(self, row: pd.Series, contrib: np.ndarray, top: int = 6, lang: str = "fr") -> list[Factor]:
         grouped: dict[str, float] = {}
         for feature, value in zip(FEATURES, contrib[: len(FEATURES)], strict=True):
             key = GROUPS.get(feature, feature)
             grouped[key] = grouped.get(key, 0.0) + float(value)
-        factors = [Factor(k, *self._describe(k, row), round(v, 3)) for k, v in grouped.items()]
+        describe = self._describe_en if lang == "en" else self._describe
+        factors = [Factor(k, *describe(k, row), round(v, 3)) for k, v in grouped.items()]
         factors.sort(key=lambda f: -abs(f.effect))
         return factors[:top]
 
@@ -124,6 +144,100 @@ class Predictor:
             )
         return key, str(r.get(key, ""))
 
+    def _describe_en(self, key: str, r: pd.Series) -> tuple[str, str]:
+        if key == "time":
+            return "Departure time", hm(r["dep_min"])
+        if key == "arr_time":
+            return "Arrival time", hm(r["arr_min"]) if "arr_min" in r and pd.notna(
+                r["arr_min"]
+            ) else f"{int(r['arr_hour'])}:00"
+        if key == "carrier":
+            return "Airline", CARRIER_NAMES.get(str(r["carrier"]), str(r["carrier"]))
+        if key in ("origin", "dest"):
+            code = str(r[key])
+            city = self.cities.get(code, "")
+            return (
+                "Departure airport" if key == "origin" else "Arrival airport"
+            ), f"{code}{f' ({city})' if city else ''}"
+        if key == "origin_traffic":
+            return "Departure traffic", f"{int(r['origin_hour_deps'])} departures scheduled that hour"
+        if key == "dest_hour_arrs":
+            return "Arrival traffic", f"{int(r['dest_hour_arrs'])} arrivals scheduled that hour"
+        if key == "aircraft_day":
+            if pd.isna(r["tail_leg"]):
+                return "Aircraft's day", "unknown"
+            return "Aircraft's day", f"flight {int(r['tail_leg'])} of {int(r['tail_legs_day'])} that day"
+        if key == "length":
+            return "Flight length", f"{round(float(r['distance']) * 1.609):,} km"
+        if key == "dow":
+            return "Day of week", DAYS_EN[int(r["dow"])]
+        if key == "month":
+            return "Month", MONTHS_EN[int(r["month"]) - 1]
+        if key == "holiday_days":
+            d = int(r["holiday_days"])
+            return "Public holidays", "far from a holiday" if d >= 10 else (
+                "public holiday" if d == 0 else f"{d} day{'s' if d > 1 else ''} from a holiday"
+            )
+        return key, str(r.get(key, ""))
+
+    # ---------- carte et aéroports ----------
+
+    def _build_geo(self) -> None:
+        coords = pd.read_csv(Path(__file__).with_name("airports.csv")).set_index("code")
+        self.airport_names = coords["name"].to_dict()
+        scored = self.flights[self.flights["late"].notna()]
+        g = scored.groupby("origin", observed=True).agg(flights=("late", "size"), late=("late", "mean"))
+        g = g.join(coords[["lat", "lon"]], how="inner").sort_values("flights", ascending=False)
+        self.map_airports = [
+            {"code": str(c), "city": self.cities.get(str(c), ""), "name": self.airport_names.get(c, ""), "lat": float(r.lat),
+             "lon": float(r.lon), "flights": int(r.flights), "late": round(float(r.late), 4)}
+            for c, r in g.iterrows()
+        ]  # fmt: skip
+        r = scored.groupby(["origin", "dest"], observed=True).agg(flights=("late", "size"), late=("late", "mean"))
+        r = r.sort_values("flights", ascending=False).head(80)
+        self.map_routes = [
+            {"o": str(o), "d": str(d), "flights": int(x.flights), "late": round(float(x.late), 4)}
+            for (o, d), x in r.iterrows()
+        ]
+
+    def airport(self, code: str) -> dict:
+        code = code.upper()
+        f = self.flights[self.flights["origin"] == code]
+        scored = f[f["late"].notna()]
+        if scored.empty:
+            raise UnknownRoute(f"Aéroport inconnu : {code}.")
+        by_hour = scored.groupby("dep_hour", observed=True)["late"].agg(["mean", "size"])
+        dests = (
+            scored.groupby("dest", observed=True).agg(flights=("late", "size"), late=("late", "mean"), risk=("risk", "mean"))
+            .sort_values("flights", ascending=False).head(8)
+        )  # fmt: skip
+        info = next((a for a in self.map_airports if a["code"] == code), {})
+        return {
+            "code": code,
+            "city": self.cities.get(code, ""),
+            "name": self.airport_names.get(code, ""),
+            "lat": info.get("lat"),
+            "lon": info.get("lon"),
+            "flights": int(len(scored)),
+            "late": round(float(scored["late"].mean()), 4),
+            "cancelled": round(float(f["cancelled"].mean()), 4),
+            "by_hour": [
+                {"hour": int(h), "late": round(float(x["mean"]), 4), "flights": int(x["size"])}
+                for h, x in by_hour.iterrows()
+            ],
+            "destinations": [
+                {
+                    "code": str(d),
+                    "city": self.cities.get(str(d), ""),
+                    "flights": int(x.flights),
+                    "late": round(float(x.late), 4),
+                    "risk": round(float(x.risk), 4),
+                }
+                for d, x in dests.iterrows()
+            ],  # fmt: skip
+            "carriers": sorted({str(c) for c in scored["carrier"].unique()}),
+        }
+
     # ---------- vols réels ----------
 
     def search(self, day: str, carrier: str | None = None, number: int | None = None,
@@ -139,10 +253,10 @@ class Predictor:
             f = f[f["dest"] == dest.upper()]
         return f.sort_values("dep_min").head(limit)
 
-    def real_flight(self, idx: int) -> dict:
+    def real_flight(self, idx: int, lang: str = "fr") -> dict:
         row = self.flights.loc[idx]
         risk, contrib = self.score(self.flights.loc[[idx]])
-        factors = self.explain(row, contrib[0])
+        factors = self.explain(row, contrib[0], lang=lang)
         causes = {
             "Compagnie": row["delay_carrier"], "Météo extrême": row["delay_weather"],
             "Contrôle aérien et trafic": row["delay_nas"], "Sûreté": row["delay_security"],
@@ -185,8 +299,7 @@ class Predictor:
 
     # ---------- vol imaginé ----------
 
-    def what_if(self, carrier: str, origin: str, dest: str, day: Date, dep_min: int) -> dict:
-        carrier, origin, dest = carrier.upper(), origin.upper(), dest.upper()
+    def _what_if_row(self, carrier: str, origin: str, dest: str, day: Date, dep_min: int) -> tuple[pd.Series, int, int]:
         lk = self.lookups
         route = lk["route"][(lk["route"]["origin"] == origin) & (lk["route"]["dest"] == dest)]
         if route.empty:
@@ -202,10 +315,8 @@ class Predictor:
         dow, dep_hour, arr_hour = day.weekday(), dep_min // 60, arr_min // 60
 
         def typical(table: str, keys: dict, col: str, fallback: float) -> float:
-            t = lk[table]
-            for k, v in keys.items():
-                t = t[t[k] == v]
-            return float(t[col].iloc[0]) if len(t) else fallback
+            v = self._typical[table].get((*keys.values(), col))
+            return fallback if v is None or pd.isna(v) else float(v)
 
         row = pd.Series({
             "carrier": carrier, "origin": origin, "dest": dest, "month": day.month, "dow": dow,
@@ -216,21 +327,40 @@ class Predictor:
             "origin_day_deps": typical("origin_day", {"origin": origin, "dow": dow}, "origin_day_deps", 50),
             "tail_leg": typical("carrier_leg", {"carrier": carrier, "dep_hour": dep_hour}, "tail_leg", np.nan),
             "tail_legs_day": typical("carrier_leg", {"carrier": carrier, "dep_hour": dep_hour}, "tail_legs_day", np.nan),
-            "holiday_days": int(holiday_distance(pd.Series([pd.Timestamp(day)])).iloc[0]),
+            "holiday_days": holiday_days(day),
         })  # fmt: skip
         if not np.isnan(row["tail_leg"]):
             row["tail_leg"], row["tail_legs_day"] = round(row["tail_leg"]), round(row["tail_legs_day"])
+        return row, operated, int(route["flights"].iloc[0])
+
+    def what_if(
+        self, carrier: str, origin: str, dest: str, day: Date, dep_min: int, lang: str = "fr", by_hour: bool = False
+    ) -> dict:
+        carrier, origin, dest = carrier.upper(), origin.upper(), dest.upper()
+        row, operated, route_flights = self._what_if_row(carrier, origin, dest, day, dep_min)
         risk, contrib = self.score(pd.DataFrame([row]))
-        return {
+        result = {
             "flight": {
                 "date": day.isoformat(), "carrier": carrier, "carrier_name": CARRIER_NAMES.get(carrier, carrier),
                 "origin": origin, "origin_city": self.cities.get(origin, ""), "dest": dest, "dest_city": self.cities.get(dest, ""),
-                "dep": hm(dep_min), "arr": hm(arr_min),
+                "dep": hm(dep_min), "arr": hm(row["arr_min"]),
             },
             "risk": float(risk[0]),
-            "factors": [f.__dict__ for f in self.explain(row, contrib[0])],
+            "factors": [f.__dict__ for f in self.explain(row, contrib[0], lang=lang)],
             "carrier_on_route": operated,
+            "route_flights": route_flights,
         }  # fmt: skip
+        if by_hour:
+            hours = list(range(5, 24))
+            rows = pd.DataFrame([self._what_if_row(carrier, origin, dest, day, h * 60)[0] for h in hours])
+            probs = self.calibrate(self.booster.predict(to_matrix(rows, self.categories)))
+            result["by_hour"] = [{"hour": h, "risk": round(float(p), 4)} for h, p in zip(hours, probs, strict=True)]
+        return result
+
+
+@lru_cache(maxsize=512)
+def holiday_days(day: Date) -> int:
+    return int(holiday_distance(pd.Series([pd.Timestamp(day)])).iloc[0])
 
 
 def load_flights(path: Path) -> pd.DataFrame:

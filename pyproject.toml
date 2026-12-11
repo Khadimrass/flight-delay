@@ -23,6 +23,9 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools]
 packages = ["flightdelay"]
 
+[tool.setuptools.package-data]
+flightdelay = ["airports.csv"]
+
 [tool.ruff]
 line-length = 120
 target-version = "py311"
