@@ -8,6 +8,7 @@ Deux façons de prédire :
 
 from __future__ import annotations
 
+import gc
 import json
 from dataclasses import dataclass
 from datetime import date as Date
@@ -16,6 +17,8 @@ from pathlib import Path
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 from .features import FEATURES, holiday_distance, to_matrix
 
@@ -60,8 +63,7 @@ class Predictor:
         self.meta = json.loads((folder / "meta.json").read_text())
         self.metrics = json.loads((folder / "metrics.json").read_text())
         self.stats = json.loads((folder / "stats.json").read_text())
-        self.flights = pd.read_parquet(folder / "flights.parquet")
-        self.flights["date_key"] = self.flights["flight_date"].dt.strftime("%Y-%m-%d")
+        self.flights = load_flights(folder / "flights.parquet")
         self.lookups = {p.stem: pd.read_parquet(p) for p in (folder / "lookups").glob("*.parquet")}
         self.categories = self.meta["categories"]
         self.cities = dict(zip(self.lookups["airports"]["code"], self.lookups["airports"]["city"], strict=True))
@@ -126,7 +128,7 @@ class Predictor:
 
     def search(self, day: str, carrier: str | None = None, number: int | None = None,
                origin: str | None = None, dest: str | None = None, limit: int = 40) -> pd.DataFrame:  # fmt: skip
-        f = self.flights[self.flights["date_key"] == day]
+        f = self.flights[self.flights["flight_date"] == pd.Timestamp(day)]
         if carrier:
             f = f[f["carrier"] == carrier.upper()]
         if number is not None:
@@ -174,9 +176,9 @@ class Predictor:
             "carrier_name": CARRIER_NAMES.get(str(r["carrier"]), str(r["carrier"])),
             "number": None if pd.isna(r["flight_number"]) else int(r["flight_number"]),
             "origin": str(r["origin"]),
-            "origin_city": self.cities.get(str(r["origin"]), str(r.get("origin_city", ""))),
+            "origin_city": self.cities.get(str(r["origin"]), ""),
             "dest": str(r["dest"]),
-            "dest_city": self.cities.get(str(r["dest"]), str(r.get("dest_city", ""))),
+            "dest_city": self.cities.get(str(r["dest"]), ""),
             "dep": hm(r["dep_min"]),
             "arr": hm(r["arr_min"]),
         }
@@ -229,6 +231,19 @@ class Predictor:
             "factors": [f.__dict__ for f in self.explain(row, contrib[0])],
             "carrier_on_route": operated,
         }  # fmt: skip
+
+
+def load_flights(path: Path) -> pd.DataFrame:
+    """Mois de démo en mémoire, le plus léger possible (la démo tourne sur une petite instance de 512 Mo)."""
+    cols = [c for c in pq.read_schema(path).names if c not in ("origin_city", "dest_city")]
+    table = pq.read_table(path, columns=cols, read_dictionary=["carrier", "tail", "origin", "dest"])
+    flights = table.to_pandas()
+    del table
+    gc.collect()
+    pa.default_memory_pool().release_unused()
+    for col in ("late", "risk"):
+        flights[col] = flights[col].astype("float32")
+    return flights
 
 
 def hm(minutes) -> str:

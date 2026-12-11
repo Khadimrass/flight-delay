@@ -57,11 +57,11 @@ def meta() -> dict:
     p = predictor()
     airports = p.lookups["airports"]
     carriers = [{"code": c, "name": CARRIER_NAMES.get(c, c)} for c in p.categories["carrier"]]
-    dates = p.flights["date_key"]
+    dates = p.flights["flight_date"]
     m = p.metrics
     return {
         "months": m["months"],
-        "test_dates": {"min": dates.min(), "max": dates.max()},
+        "test_dates": {"min": dates.min().strftime("%Y-%m-%d"), "max": dates.max().strftime("%Y-%m-%d")},
         "carriers": sorted(carriers, key=lambda c: c["name"]),
         "airports": [{"code": r.code, "city": r.city, "flights": int(r.flights)} for r in airports.itertuples()],
         "metrics": {k: m[k] for k in ("rows", "base_rate_test", "model", "baseline_carrier_hour", "top10_late_rate")},
