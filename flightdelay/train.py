@@ -4,6 +4,8 @@
 
 Découpage dans le temps (jamais au hasard) : le dernier mois sert de test, l'avant-dernier de validation
 (arrêt de l'entraînement et calibration des probabilités), les mois précédents d'entraînement.
+Avec 25 mois, le même mois de l'année précédente fait partie de l'entraînement : la variable « mois »
+(saisonnalité) a toujours été vue.
 """
 
 from __future__ import annotations
@@ -105,7 +107,7 @@ def group_stats(df: pd.DataFrame, by: str) -> list[dict]:
     ]
 
 
-def train(data_dir: Path, out: Path, max_train_rows: int = 4_000_000, num_rounds: int = 3000) -> dict:
+def train(data_dir: Path, out: Path, max_train_rows: int = 6_000_000, num_rounds: int = 3000) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     df = add_features(load_months(data_dir))
     train_df, valid_df, test_df, months = split_by_month(df)
@@ -201,7 +203,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=Path("data/clean"))
     ap.add_argument("--out", type=Path, default=Path("artifacts"))
-    ap.add_argument("--max-train-rows", type=int, default=4_000_000)
+    ap.add_argument("--max-train-rows", type=int, default=6_000_000)
     args = ap.parse_args(argv)
     m = train(args.data, args.out, args.max_train_rows)
     print(

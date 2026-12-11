@@ -1,6 +1,6 @@
 """Télécharge les derniers mois publiés par BTS et les enregistre nettoyés, un fichier Parquet par mois.
 
-    python -m flightdelay.download --months 12 --out data/clean
+    python -m flightdelay.download --months 25 --out data/clean
 
 BTS publie avec environ deux à trois mois de décalage : on remonte depuis le mois en cours et on saute les mois
 pas encore disponibles.
@@ -38,9 +38,9 @@ def fetch(url: str, attempts: int = 4) -> bytes | None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--months", type=int, default=12)
+    ap.add_argument("--months", type=int, default=25)
     ap.add_argument("--out", type=Path, default=Path("data/clean"))
-    ap.add_argument("--lookback", type=int, default=18, help="nombre de mois maximum à remonter")
+    ap.add_argument("--lookback", type=int, default=30, help="nombre de mois maximum à remonter")
     args = ap.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
 
