@@ -65,7 +65,7 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
     """Ajoute les variables calculées à partir du programme des vols (vols annulés compris)."""
     out = df.copy()
     out["month"] = out["flight_date"].dt.month.astype("int8")
-    out["dow"] = out["flight_date"].dt.dayofweek.astype("int8")  # 0 = lundi
+    out["dow"] = out["flight_date"].dt.day_of_week.astype("int8")  # 0 = lundi
     out["dep_hour"] = (out["dep_min"] // 60).astype("int8")
     out["arr_hour"] = (out["arr_min"] // 60).astype("int8")
     out["dep_min"] = out["dep_min"].astype("int16")

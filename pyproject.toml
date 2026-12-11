@@ -36,3 +36,4 @@ extend-immutable-calls = ["fastapi.Query"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
