@@ -1,0 +1,87 @@
+@import "tailwindcss";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow/700.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/b612-mono/400.css";
+@import "@fontsource/b612-mono/700.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Couleurs des cartes aéronautiques : fond clair, magenta pour l'accent, risque du vert d'eau au magenta */
+@theme {
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", sans-serif;
+  --font-mono: "B612 Mono", ui-monospace, monospace;
+
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-land: var(--land);
+  --color-accent: var(--accent);
+  --color-low: #0e9f8e;
+  --color-low-ink: var(--low-ink);
+  --color-mid: #e19a2e;
+  --color-high: #c8326b;
+  --color-high-ink: var(--high-ink);
+}
+
+:root {
+  --ink: #142033;
+  --soft: #4f5d73;
+  --line: #d9e1ea;
+  --paper: #f3f6f9;
+  --card: #ffffff;
+  --land: #e3e9f0;
+  --land-border: #c9d3de;
+  --state-border: #ffffff;
+  --accent: #b0287a;
+  --low-ink: #0b7f72;
+  --high-ink: #b02a5c;
+  color-scheme: light;
+}
+
+/* Mode sombre : le bleu nuit et l'ardoise choisis sur le canevas */
+.dark {
+  --ink: #eef2f7;
+  --soft: #a9b5c7;
+  --line: #2c3a52;
+  --paper: #142033;
+  --card: #1b2a42;
+  --land: #2a3954;
+  --land-border: #4f5d73;
+  --state-border: #142033;
+  --accent: #f07ab9;
+  --low-ink: #5fd6c4;
+  --high-ink: #ff8fb8;
+  color-scheme: dark;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
