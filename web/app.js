@@ -112,9 +112,12 @@ function outcome(o, risk) {
   } else {
     const d = o.arr_delay;
     big = d >= 15 ? `+${d} min` : d > 0 ? `+${d} min` : d === 0 ? "à l'heure" : `${d} min`;
-    const high = risk >= META.metrics.base_rate_test;
-    if (o.late) line = high ? "Retard réel : le modèle voyait un risque au-dessus de la moyenne." : "Retard réel, alors que le modèle voyait un risque plutôt bas.";
-    else line = high ? "Arrivé à l'heure, malgré un risque au-dessus de la moyenne." : "Arrivé à l'heure, comme le laissait penser le modèle.";
+    const lv = level(risk).text;
+    const phrases = {
+      true: { "ÉLEVÉ": "Retard réel : le modèle voyait un risque élevé.", MOYEN: "Retard réel, pour un risque proche de la moyenne.", FAIBLE: "Retard réel, alors que le modèle voyait un risque faible." },
+      false: { "ÉLEVÉ": "Arrivé à l'heure, malgré un risque élevé.", MOYEN: "Arrivé à l'heure, pour un risque proche de la moyenne.", FAIBLE: "Arrivé à l'heure, comme le laissait penser un risque faible." },
+    };
+    line = phrases[Boolean(o.late)][lv];
   }
   const causes = o.causes.length
     ? `<ul class="causes">${o.causes.map((c) => `<li>${esc(c.cause)} : ${c.minutes} min</li>`).join("")}</ul>`
