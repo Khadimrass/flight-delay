@@ -4,6 +4,9 @@
 Entraîné sur deux ans de vols intérieurs américains (données publiques du ministère américain des Transports), mis à jour
 chaque mois par une chaîne automatique sur GitHub Actions.
 
+**Démo : https://flight-delay-lv0s.onrender.com** (instance gratuite : le premier chargement peut prendre une minute si elle
+dormait). Documentation de l'API : https://flight-delay-lv0s.onrender.com/api/docs
+
 > *English summary — Flight delay risk model on the U.S. BTS On-Time Performance dataset (25 months, ~14 M flights).
 > LightGBM with native categorical features, strict time-based split (train / validation month / unseen test month),
 > isotonic calibration, per-prediction explanations from tree SHAP contributions. Only schedule-time features are used
