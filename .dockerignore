@@ -1,0 +1,9 @@
+data
+artifacts
+.git
+.github
+tests
+**/__pycache__
+.pytest_cache
+.ruff_cache
+docs
