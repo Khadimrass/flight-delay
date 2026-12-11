@@ -42,6 +42,8 @@ Test sur **septembre 2026** (563 591 vols jamais vus), entraînement sur septemb
   jour même, qu'aucune information connue à l'avance ne peut prévoir. Le modèle classe les vols par risque ; il ne dit pas
   lequel sera en retard.
 
+![Onglet « Le modèle » : résultats, justesse des probabilités, retards selon l'heure](docs/modele.png)
+
 Les chiffres sont recalculés à chaque entraînement (`metrics.json` dans la release
 [`model-latest`](https://github.com/Khadimrass/flight-delay/releases/tag/model-latest)).
 
