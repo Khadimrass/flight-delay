@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ce vol sera-t-il en retard ?</title>
+    <meta name="description" content="Un modèle de machine learning estime le risque de retard d'un vol intérieur américain et explique pourquoi." />
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=B612+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <h1>Ce vol sera-t-il en retard&nbsp;?</h1>
+        <p class="lede">
+          Un modèle entraîné sur <span data-bind="rows">des millions de</span> vols intérieurs américains estime le risque qu'un vol arrive
+          avec plus de 15&nbsp;minutes de retard, et montre ce qui pèse dans la balance.
+        </p>
+        <nav class="tabs" role="tablist" aria-label="Modes">
+          <button role="tab" id="tab-real" aria-controls="panel-real" aria-selected="true">Un vrai vol</button>
+          <button role="tab" id="tab-whatif" aria-controls="panel-whatif" aria-selected="false" tabindex="-1">Imaginer un vol</button>
+          <button role="tab" id="tab-model" aria-controls="panel-model" aria-selected="false" tabindex="-1">Le modèle</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section id="panel-real" role="tabpanel" aria-labelledby="tab-real">
+        <p class="hint">
+          Choisis un vol du <strong data-bind="testMonth">mois de test</strong>. Le modèle ne l'a jamais vu : on peut comparer sa prédiction
+          avec ce qui s'est vraiment passé.
+        </p>
+        <form id="search" class="form">
+          <label>Date<input type="date" name="date" required /></label>
+          <label>Compagnie<select name="carrier" data-carriers><option value="">Toutes</option></select></label>
+          <label>Départ<input name="origin" list="airports" maxlength="3" placeholder="ex. ORD" autocomplete="off" /></label>
+          <label>Arrivée<input name="dest" list="airports" maxlength="3" placeholder="ex. JFK" autocomplete="off" /></label>
+          <label>N° de vol<input name="number" inputmode="numeric" pattern="[0-9]*" placeholder="facultatif" /></label>
+          <button class="btn">Chercher</button>
+        </form>
+        <div class="random">
+          <span>Ou au hasard :</span>
+          <button type="button" class="chip" data-random="false">un vol à l'heure</button>
+          <button type="button" class="chip" data-random="true">un vol en retard</button>
+          <button type="button" class="chip" data-random="">n'importe lequel</button>
+        </div>
+        <div id="results" aria-live="polite"></div>
+        <div id="real-result"></div>
+      </section>
+
+      <section id="panel-whatif" role="tabpanel" aria-labelledby="tab-whatif" hidden>
+        <p class="hint">
+          Imagine un vol : compagnie, route, date et heure. Le trafic de l'aéroport et la journée de l'avion prennent leurs valeurs
+          habituelles.
+        </p>
+        <form id="whatif" class="form">
+          <label>Compagnie<select name="carrier" data-carriers required></select></label>
+          <label>Départ<input name="origin" list="airports" maxlength="3" required value="ORD" autocomplete="off" /></label>
+          <label>Arrivée<input name="dest" list="airports" maxlength="3" required value="LGA" autocomplete="off" /></label>
+          <label>Date<input type="date" name="date" required /></label>
+          <label>Heure de départ<input type="time" name="dep_time" required value="18:30" /></label>
+          <button class="btn">Estimer</button>
+        </form>
+        <div id="whatif-result" aria-live="polite"></div>
+      </section>
+
+      <section id="panel-model" role="tabpanel" aria-labelledby="tab-model" hidden>
+        <div id="model"></div>
+      </section>
+      <datalist id="airports"></datalist>
+    </main>
+
+    <footer class="wrap foot">
+      <p>
+        Données : Bureau of Transportation Statistics (ministère américain des Transports), Reporting Carrier On-Time Performance.
+        Projet de Khadim Dieye. <a href="https://github.com/Khadimrass/flight-delay">Code source</a>.
+        <a href="/api/docs">API</a>.
+      </p>
+    </footer>
+    <script src="/static/app.js" type="module"></script>
+  </body>
+</html>
