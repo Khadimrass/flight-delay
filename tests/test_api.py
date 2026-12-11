@@ -62,3 +62,30 @@ def test_what_if_errors(client):
 def test_stats(client):
     s = client.get("/api/stats").json()
     assert s["stats"]["by_hour"] and s["metrics"]["reliability"]
+
+
+def test_what_if_english_and_hours(client):
+    body = {"carrier": "B6", "origin": "ORD", "dest": "JFK", "date": "2026-12-23", "dep_time": "19:10", "lang": "en"}
+    r = client.post("/api/predict", json=body).json()
+    assert r["factors"][0]["label"] in {"Departure time", "Aircraft's day", "Departure airport", "Airline", "Arrival time", "Month",
+                                         "Departure traffic", "Arrival traffic", "Flight length", "Day of week", "Public holidays", "Arrival airport"}  # fmt: skip
+    assert [h["hour"] for h in r["by_hour"]] == list(range(5, 24))
+    assert r["by_hour"][0]["risk"] < r["by_hour"][-1]["risk"]  # le matin est moins risqué que le soir
+
+
+def test_map(client):
+    m = client.get("/api/map").json()
+    assert m["month"] == "2026-04"
+    ord_ = next(a for a in m["airports"] if a["code"] == "ORD")
+    assert 41 < ord_["lat"] < 43 and -89 < ord_["lon"] < -87
+    assert m["routes"] and {"o", "d", "flights", "late"} <= set(m["routes"][0])
+
+
+def test_airport(client):
+    a = client.get("/api/airports/ord").json()
+    assert a["code"] == "ORD" and a["by_hour"] and a["destinations"]
+    assert client.get("/api/airports/XXX").status_code == 404
+
+
+def test_unknown_api_route_is_404(client):
+    assert client.get("/api/nope").status_code == 404

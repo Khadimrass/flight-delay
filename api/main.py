@@ -10,6 +10,7 @@ import re
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query
@@ -20,7 +21,9 @@ from pydantic import BaseModel, Field, field_validator
 from flightdelay.model import CARRIER_NAMES, Predictor, UnknownRoute
 
 ROOT = Path(__file__).resolve().parent.parent
-WEB = ROOT / "web"
+# Front React construit (frontend/dist) ; dossier modifiable pour l'image Docker
+WEB = Path(os.environ.get("WEB_DIR", ROOT / "frontend" / "dist"))
+Lang = Literal["fr", "en"]
 
 app = FastAPI(title="Flight delay", docs_url="/api/docs", openapi_url="/api/openapi.json")
 _rng = np.random.default_rng()
@@ -37,6 +40,7 @@ class WhatIf(BaseModel):
     dest: str = Field(min_length=3, max_length=3)
     date: date
     dep_time: str = Field(description="HH:MM, heure locale de départ")
+    lang: Lang = "fr"
 
     @field_validator("dep_time")
     @classmethod
@@ -82,28 +86,51 @@ def flights(
 
 
 @app.get("/api/flights/random")
-def random_flight(late: bool | None = None) -> dict:
+def random_flight(late: bool | None = None, lang: Lang = "fr") -> dict:
     p = predictor()
-    return p.real_flight(p.random_flight(_rng, late))
+    return p.real_flight(p.random_flight(_rng, late), lang=lang)
 
 
 @app.get("/api/flights/{flight_id}")
-def flight(flight_id: int) -> dict:
+def flight(flight_id: int, lang: Lang = "fr") -> dict:
     p = predictor()
     if flight_id not in p.flights.index:
         raise HTTPException(404, "Vol introuvable")
-    return p.real_flight(flight_id)
+    return p.real_flight(flight_id, lang=lang)
 
 
 @app.post("/api/predict")
 def predict(q: WhatIf) -> dict:
     h, m = map(int, q.dep_time.split(":"))
     try:
-        result = predictor().what_if(q.carrier, q.origin, q.dest, q.date, h * 60 + m)
+        result = predictor().what_if(q.carrier, q.origin, q.dest, q.date, h * 60 + m, lang=q.lang, by_hour=True)
     except UnknownRoute as err:
         raise HTTPException(422, str(err)) from err
     result["base_rate"] = predictor().metrics["base_rate_test"]
     return result
+
+
+@app.get("/api/map")
+def map_data() -> dict:
+    p = predictor()
+    return {
+        "month": p.metrics["months"]["test"],
+        "base_rate": p.metrics["base_rate_test"],
+        "airports": p.map_airports,
+        "routes": p.map_routes,
+    }
+
+
+@app.get("/api/airports/{code}")
+def airport(code: str) -> dict:
+    p = predictor()
+    try:
+        data = p.airport(code)
+    except UnknownRoute as err:
+        raise HTTPException(404, str(err)) from err
+    data["base_rate"] = p.metrics["base_rate_test"]
+    data["month"] = p.metrics["months"]["test"]
+    return data
 
 
 @app.get("/api/stats")
@@ -112,9 +139,15 @@ def stats() -> dict:
     return {"stats": p.stats, "metrics": p.metrics}
 
 
-if WEB.exists():
-    app.mount("/static", StaticFiles(directory=WEB), name="static")
+if (WEB / "index.html").exists():
+    app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
 
-    @app.get("/", include_in_schema=False)
-    def index() -> FileResponse:
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str) -> FileResponse:
+        """Fichiers du front, et index.html pour toutes les autres adresses (routage côté navigateur)."""
+        if path.startswith("api/"):
+            raise HTTPException(404, "Route inconnue")
+        file = (WEB / path).resolve()
+        if path and file.is_file() and WEB.resolve() in file.parents:
+            return FileResponse(file)
         return FileResponse(WEB / "index.html")
