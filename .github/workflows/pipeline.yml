@@ -9,7 +9,9 @@ on:
         description: Nombre de mois à utiliser (25 = deux ans d'entraînement, pour que chaque mois de l'année soit vu)
         default: "25"
   schedule:
-    - cron: "23 4 14 * *" # chaque mois, après la publication des nouvelles données
+    # BTS publie le nouveau mois entre le 15 et le 20 environ. Quatre essais par mois ;
+    # dès que le modèle publié contient le dernier mois, les suivants s'arrêtent en quelques secondes.
+    - cron: "23 4 17,21,25,28 * *"
 
 permissions:
   contents: write
@@ -30,20 +32,41 @@ jobs:
           cache: pip
       - run: pip install -e ".[pipeline]"
 
+      - name: Dernier mois du modèle publié
+        id: published
+        if: github.event_name == 'schedule' # un lancement à la main réentraîne toujours
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release download model-latest --pattern metrics.json --output published.json; then
+            echo "since=--since $(python -c 'import json; print(json.load(open("published.json"))["months"]["test"])')" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Mois déjà téléchargés
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: data/clean
           key: bts-${{ github.run_id }}
           restore-keys: bts-
 
       - name: Téléchargement BTS
-        run: python -m flightdelay.download --months "${{ inputs.months || '25' }}" --out data/clean
+        id: bts
+        run: python -m flightdelay.download --months "${{ inputs.months || '25' }}" --out data/clean ${{ steps.published.outputs.since }}
+
+      # Gardé même si la suite échoue : le prochain essai ne retélécharge pas tout.
+      - name: Mois téléchargés gardés en cache
+        if: always() && hashFiles('data/clean/*.parquet') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: data/clean
+          key: bts-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Entraînement et évaluation
+        if: steps.bts.outputs.new == 'true'
         run: python -m flightdelay.train --data data/clean --out artifacts
 
       - name: Résumé
+        if: steps.bts.outputs.new == 'true'
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
@@ -58,6 +81,7 @@ jobs:
           ls -la artifacts artifacts/lookups
 
       - name: Publication
+        if: steps.bts.outputs.new == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -70,5 +94,5 @@ jobs:
       - name: Redéploiement de la démo
         env:
           HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
-        if: env.HOOK != ''
+        if: env.HOOK != '' && steps.bts.outputs.new == 'true'
         run: curl -fsS -X POST "$HOOK" > /dev/null
