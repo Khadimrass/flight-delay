@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from contextlib import asynccontextmanager
 from datetime import date
 from functools import lru_cache
@@ -29,6 +30,8 @@ WEB = Path(os.environ.get("WEB_DIR", ROOT / "frontend" / "dist"))
 Lang = Literal["fr", "en"]
 Country = Literal["us", "br"]
 COUNTRIES: tuple[Country, ...] = ("us", "br")
+
+RETRY_SECONDS = 600
 
 _rng = np.random.default_rng()
 
@@ -57,6 +60,7 @@ def predictor(country: Country = "us") -> Predictor:
 async def lifespan(_: FastAPI):
     """Charge les modèles avant la première visite : un seul téléchargement, même si plusieurs requêtes arrivent ensemble."""
     app.state.countries = available()
+    app.state.retry_at = time.monotonic() + RETRY_SECONDS
     yield
 
 
@@ -109,8 +113,13 @@ def health(p: Model) -> dict:
 
 @app.get("/api/countries")
 def countries(request: Request) -> dict:
-    ready = getattr(request.app.state, "countries", None)
-    return {"countries": available() if ready is None else ready}
+    """Pays proposés. S'il en manque un (modèle pas encore publié), on retente de temps en temps, sans redémarrage."""
+    state = request.app.state
+    now = time.monotonic()
+    if len(getattr(state, "countries", ())) < len(COUNTRIES) and now >= getattr(state, "retry_at", 0):
+        state.retry_at = now + RETRY_SECONDS  # avant le chargement : les autres visiteurs n'attendent pas
+        state.countries = available()
+    return {"countries": state.countries}
 
 
 @app.get("/api/meta")

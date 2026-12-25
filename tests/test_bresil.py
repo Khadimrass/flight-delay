@@ -112,7 +112,7 @@ def test_two_countries(br_artifacts, artifacts, monkeypatch):
     predictor.cache_clear()
 
 
-def test_country_without_model(artifacts, tmp_path, monkeypatch):
+def test_country_without_model(artifacts, br_artifacts, tmp_path, monkeypatch):
     from api.main import app, predictor
 
     monkeypatch.setenv("ARTIFACTS_DIR", str(artifacts))
@@ -122,6 +122,11 @@ def test_country_without_model(artifacts, tmp_path, monkeypatch):
         assert client.get("/api/countries").json() == {"countries": ["us"]}
         assert client.get("/api/map", params={"country": "br"}).status_code == 503
         assert client.get("/api/map").status_code == 200
+        # Le modèle est publié pendant que le site tourne : proposé au prochain essai
+        monkeypatch.setenv("ARTIFACTS_DIR_BR", str(br_artifacts))
+        assert client.get("/api/countries").json() == {"countries": ["us"]}
+        app.state.retry_at = 0
+        assert client.get("/api/countries").json() == {"countries": ["us", "br"]}
     predictor.cache_clear()
 
 

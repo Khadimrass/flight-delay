@@ -82,7 +82,6 @@ CQS,SWCQ,Costa Marques Airport,"Costa Marques, RO",-12.4211,-64.2516,America/Por
 CRQ,SBCV,Caravelas Airport,"Caravelas, BA",-17.6523,-39.2531,America/Bahia
 CSS,SSCL,Cassilandia Airport,"Cassilandia, MS",-19.1464,-51.6853,America/Campo_Grande
 CSU,SSSC,Santa Cruz do Sul Airport,"Santa Cruz do Sul, RS",-29.6841,-52.4122,America/Sao_Paulo
-CTP,SNCP,Carutapera Airport,"Carutapera, MA",-1.2503,-46.0172,America/Fortaleza
 CTQ,SSVP,Santa Vitoria do Palmar Airport,"Santa Vitoria do Palmar, RS",-33.5022,-53.3442,America/Sao_Paulo
 CWB,SBCT,Afonso Pena,"Curitiba, PR",-25.5285,-49.1758,America/Sao_Paulo
 CXJ,SBCX,Campo dos Bugres Airport,"Caxias do Sul, RS",-29.1971,-51.1875,America/Sao_Paulo
@@ -92,6 +91,7 @@ DMT,SWDM,Diamantino Airport,"Diamantino, MT",-14.3769,-56.4004,America/Cuiaba
 DNO,SWDN,Dianopolis Airport,"Dianopolis, TO",-11.5954,-46.8467,America/Araguaina
 DOU,SSDO,Dourados Airport,"Dourados, MS",-22.2019,-54.9266,America/Campo_Grande
 DTI,SNDT,Diamantina Airport,"Diamantina, MG",-18.232,-43.6504,America/Sao_Paulo
+EEA,SNCP,Planalto Serrano,"Correia Pinto, SC",-27.634,-50.358,America/Sao_Paulo
 ERM,SSER,Erechim Airport,"Erechim, RS",-27.6619,-52.2683,America/Sao_Paulo
 ERN,SWEI,Eirunepe Airport,"Eirunepé, AM",-6.6395,-69.8798,America/Eirunepe
 ESI,SBEP,Espinosa Airport,"Espinosa, MG",-14.9337,-42.81,America/Sao_Paulo

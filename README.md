@@ -1,8 +1,8 @@
 # Ponctuel : ce vol sera-t-il en retard ?
 
 **Un modèle de machine learning estime le risque qu'un vol arrive avec 15 minutes de retard ou plus, et explique pourquoi.**
-Entraîné sur deux ans de vols intérieurs américains (données publiques du ministère américain des Transports), mis à jour
-chaque mois par une chaîne automatique sur GitHub Actions.
+Deux pays, un modèle chacun : les **États-Unis** (données du ministère américain des Transports) et le **Brésil** (données de
+l'ANAC, l'aviation civile brésilienne). Mis à jour chaque mois par une chaîne automatique sur GitHub Actions.
 
 **Démo : https://flight-delay-lv0s.onrender.com** (instance gratuite : le premier chargement peut prendre une minute si elle
 dormait). Documentation de l'API : https://flight-delay-lv0s.onrender.com/api/docs
@@ -14,7 +14,8 @@ dormait). Documentation de l'API : https://flight-delay-lv0s.onrender.com/api/do
 > pipeline downloads the newest BTS data, retrains, evaluates and publishes the model as a release asset; a FastAPI
 > service and a React + TypeScript front end (Vite, Tailwind CSS, TanStack Query, d3-geo, Motion, French/English, dark mode)
 > serve the demo. Test AUC 0.709 vs 0.650 for a carrier × hour baseline; the 10 % riskiest
-> flights are late 49.8 % of the time vs 22.9 % on average.*
+> flights are late 49.8 % of the time vs 22.9 % on average. The same pipeline also covers Brazil (ANAC data, 25 months,
+> ~1.6 M flights): test AUC 0.681 vs 0.604 for the baseline.*
 
 ![La carte : aéroports colorés selon leur taux de retard, routes les plus fréquentées, recherche d'un vol](docs/carte.png)
 
@@ -22,7 +23,7 @@ dormait). Documentation de l'API : https://flight-delay-lv0s.onrender.com/api/do
 
 | Écran | Rôle |
 |---|---|
-| **Carte** | Les aéroports américains colorés selon leur taux de retard (taille : nombre de vols), les routes les plus fréquentées, et la recherche d'un vol : départ, arrivée, date, heure, compagnie. |
+| **Carte** | Un pays au choix, États-Unis ou Brésil. Les aéroports colorés selon leur taux de retard (taille : nombre de vols), les routes les plus fréquentées, et la recherche d'un vol : départ, arrivée, date, heure, compagnie. |
 | **Aéroport** | Un clic sur un aéroport : son taux de retard, ses retards selon l'heure de départ, ses destinations les plus fréquentes, tracées sur la carte. |
 | **Prédiction** | Le risque qu'un vol arrive avec 15 minutes de retard ou plus, les raisons qui le font monter ou baisser, et le risque à chaque heure de la journée sur la même route : un clic sur la courbe recalcule. |
 | **Le modèle** | Résultats sur le mois de test, justesse des probabilités, variables les plus utiles, causes des retards, limites. |
@@ -55,6 +56,22 @@ Ces résultats sont ceux de la première publication. Les chiffres à jour sont 
 recalculés à chaque entraînement (`metrics.json` dans la release
 [`model-latest`](https://github.com/Khadimrass/flight-delay/releases/tag/model-latest)).
 
+### Brésil
+
+Même méthode, sur les données de l'ANAC. Test sur **octobre 2026** (66 771 vols jamais vus), 25 mois de données :
+
+| | AUC | PR-AUC | Brier |
+|---|---|---|---|
+| **Modèle LightGBM** | **0,681** | **0,335** | **0,143** |
+| Règle simple : taux de retard de la compagnie à cette heure | 0,604 | 0,255 | 0,148 |
+
+- 18,6 % des vols sont arrivés en retard ; parmi les 10 % jugés les plus risqués, 42,2 %.
+- Le niveau des retards change beaucoup d'un mois à l'autre au Brésil. Les probabilités sont donc réglées sur les **six**
+  derniers mois, puis le modèle est réentraîné avec ces mois. Sur six mois de test (mai à octobre 2026), l'écart moyen entre
+  risque annoncé et retards réels passe de 3,2 à 2,1 points. Il reste plus grand certains mois : 5,9 points en octobre 2026.
+
+![La carte du Brésil](docs/bresil.png)
+
 ## Les données
 
 **Bureau of Transportation Statistics, Reporting Carrier On-Time Performance** : une ligne par vol intérieur des compagnies
@@ -66,6 +83,14 @@ l'annulation et la cause du retard. Données publiques, publiées avec un mois e
 - Vols **déroutés** retirés (pas d'heure d'arrivée comparable). Vols **annulés** gardés pour les statistiques mais exclus de
   la cible : prédire une annulation est un autre problème.
 - 25 mois : ainsi, le mois de test a déjà été vu un an plus tôt et le modèle peut apprendre la saisonnalité.
+
+**ANAC, Voo Regular Ativo (VRA)** pour le Brésil : une ligne par vol, publiée environ quatre semaines après la fin du mois.
+On garde les vols intérieurs réguliers de passagers. Différences avec les États-Unis (`flightdelay/bresil.py`) :
+
+- Pas d'immatriculation ni de cause de retard : la variable « journée de l'avion » n'existe pas dans ce modèle.
+- Toutes les heures sont à l'heure de Brasília : elles sont remises à l'heure locale de chaque aéroport.
+- Les aéroports sont en code OACI (SBGR) : ils sont convertis en code IATA (GRU). Un contrôle de vitesse repère ceux dont le
+  code a été réattribué, qui seraient mal placés sur la carte.
 
 ## La méthode
 
