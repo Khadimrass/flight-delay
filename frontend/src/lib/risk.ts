@@ -36,3 +36,10 @@ export function riskLevel(risk: number, base: number): Level {
 export function oneIn(risk: number): number {
   return Math.max(1, Math.round(1 / Math.max(risk, 0.01)));
 }
+
+/** Les probabilités annoncées sont-elles trop basses, trop hautes ou justes, à 1,5 point près en moyenne ? */
+export function calibration(rows: { predicted: number; observed: number; n: number }[]): "low" | "high" | "fair" {
+  const flights = rows.reduce((t, r) => t + r.n, 0) || 1;
+  const gap = rows.reduce((t, r) => t + (r.predicted - r.observed) * r.n, 0) / flights;
+  return gap < -0.015 ? "low" : gap > 0.015 ? "high" : "fair";
+}

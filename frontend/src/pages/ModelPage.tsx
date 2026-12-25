@@ -6,6 +6,7 @@ import { ErrorBox, Loading } from "../components/Panel";
 import { api } from "../lib/api";
 import { monthName, num, pct } from "../lib/format";
 import { useI18n } from "../lib/i18n";
+import { calibration } from "../lib/risk";
 
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <section className={`rounded-[20px] border border-line bg-card p-6 ${className}`}>{children}</section>;
@@ -40,7 +41,7 @@ export function ModelPage() {
   const s = stats.data;
   const m = s?.metrics;
   const month = m ? monthName(m.months.test, lang) : "";
-  const dec = (v: number) => v.toLocaleString(lang === "fr" ? "fr-FR" : "en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const dec = (v: number, digits = 3) => v.toLocaleString(lang === "fr" ? "fr-FR" : "en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
   return (
     <div className="min-h-dvh bg-paper text-ink">
@@ -101,7 +102,7 @@ export function ModelPage() {
                     {t("model.rel.obs")}
                   </span>
                 </p>
-                <p className="mt-3 text-sm leading-snug">{t("model.rel.note")}</p>
+                <p className="mt-3 text-sm leading-snug">{t(`model.rel.${calibration(m.reliability)}`)}</p>
               </Card>
               <Card>
                 <h2 className="text-xl font-bold">{t("model.imp.title")}</h2>
@@ -121,7 +122,7 @@ export function ModelPage() {
                 <ul className="mt-3 flex list-disc flex-col gap-2 pl-6 text-[15px] leading-relaxed">
                   <li>{t("model.limits.1")}</li>
                   <li>{t("model.limits.2")}</li>
-                  <li>{t("model.limits.3")}</li>
+                  <li>{t("model.limits.3", { auc: dec(m.model.roc_auc, 2) })}</li>
                 </ul>
                 <a href="https://github.com/Khadimrass/flight-delay" className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-accent">
                   <Icon name="github" size={18} /> {t("model.code")}

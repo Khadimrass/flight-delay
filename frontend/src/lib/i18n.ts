@@ -89,7 +89,9 @@ const fr = {
   "model.rel.pred": "risque annoncé",
   "model.rel.obs": "retards réels",
   "model.rel.aria": "Risque annoncé et taux de retard réel par groupe de vols",
-  "model.rel.note": "Le classement tient bien. Sur ce mois, les probabilités sont un peu basses : le niveau général des retards varie d'un mois à l'autre.",
+  "model.rel.low": "Le classement tient bien. Sur ce mois, les probabilités sont un peu basses : le niveau général des retards varie d'un mois à l'autre.",
+  "model.rel.high": "Le classement tient bien. Sur ce mois, les probabilités sont un peu hautes : le niveau général des retards varie d'un mois à l'autre.",
+  "model.rel.fair": "Le classement tient bien, et sur ce mois les probabilités sont proches des retards réels.",
   "model.imp.title": "Ce qui compte le plus",
   "model.imp.sub": "Part du gain apportée par chaque variable.",
   "model.causes.title": "Causes déclarées par les compagnies",
@@ -97,7 +99,7 @@ const fr = {
   "model.limits.title": "Limites",
   "model.limits.1": "Vols intérieurs américains uniquement : la seule base publique qui donne l'heure réelle de chaque vol.",
   "model.limits.2": "Pas de météo ni de retard du vol précédent : la prédiction vaut des semaines à l'avance, pas au dernier moment.",
-  "model.limits.3": "Une AUC de 0,71 classe bien les vols, mais ne dit jamais avec certitude lequel sera en retard.",
+  "model.limits.3": "Une AUC de {auc} classe bien les vols, mais ne dit jamais avec certitude lequel sera en retard.",
   "model.code": "Lire le code et la méthode",
   "model.credit": "Données : Bureau of Transportation Statistics (ministère américain des Transports). Aéroports : OpenFlights.",
 
@@ -198,7 +200,9 @@ const en: Record<Key, string> = {
   "model.rel.pred": "predicted risk",
   "model.rel.obs": "actual delays",
   "model.rel.aria": "Predicted risk and actual delay rate per group of flights",
-  "model.rel.note": "The ranking holds well. This month the probabilities run a little low: the overall delay level varies from month to month.",
+  "model.rel.low": "The ranking holds well. This month the probabilities run a little low: the overall delay level varies from month to month.",
+  "model.rel.high": "The ranking holds well. This month the probabilities run a little high: the overall delay level varies from month to month.",
+  "model.rel.fair": "The ranking holds well, and this month the probabilities are close to the actual delays.",
   "model.imp.title": "What matters most",
   "model.imp.sub": "Share of the gain brought by each feature.",
   "model.causes.title": "Causes reported by airlines",
@@ -206,7 +210,7 @@ const en: Record<Key, string> = {
   "model.limits.title": "Limits",
   "model.limits.1": "U.S. domestic flights only: the only public dataset with the actual time of every flight.",
   "model.limits.2": "No weather and no previous-leg delay: predictions hold weeks ahead, not at the last minute.",
-  "model.limits.3": "An AUC of 0.71 ranks flights well, but never says for sure which one will be late.",
+  "model.limits.3": "An AUC of {auc} ranks flights well, but never says for sure which one will be late.",
   "model.code": "Read the code and the method",
   "model.credit": "Data: Bureau of Transportation Statistics (U.S. Department of Transportation). Airports: OpenFlights.",
 
@@ -252,6 +256,7 @@ export type Vars = Record<string, string | number>;
 export function translate(lang: Lang, key: Key, vars?: Vars): string {
   let s = dicts[lang][key] ?? fr[key];
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
+  if (lang === "fr") s = s.replace(/\bde (?=avril|août|octobre)/g, "d'"); // « vols d'octobre »
   return s;
 }
 

@@ -2,7 +2,7 @@ import { matchAirports } from "./airports";
 import type { MapAirport } from "./api";
 import { num, pct } from "./format";
 import { translate } from "./i18n";
-import { oneIn, riskColor, riskLevel } from "./risk";
+import { calibration, oneIn, riskColor, riskLevel } from "./risk";
 
 const ap = (code: string, city: string, name: string, flights: number): MapAirport => ({ code, city, name, flights, lat: 0, lon: 0, late: 0.2 });
 const AIRPORTS = [
@@ -62,6 +62,15 @@ describe("formats et traductions", () => {
 
   it("remplit les variables", () => {
     expect(translate("fr", "airport.predict", { code: "ORD" })).toBe("Prédire un vol depuis ORD");
+    expect(translate("fr", "model.kpi.rows", { month: "octobre 2026" })).toContain("vols d'octobre 2026");
+    expect(translate("fr", "model.kpi.rows", { month: "mai 2026" })).toContain("vols de mai 2026");
     expect(translate("en", "airport.predict", { code: "ORD" })).toBe("Predict a flight from ORD");
   });
+});
+
+it("dit si les probabilités sont basses, hautes ou justes", () => {
+  const row = (predicted: number, observed: number) => [{ predicted, observed, n: 100 }];
+  expect(calibration(row(0.2, 0.24))).toBe("low"); // septembre 2026
+  expect(calibration(row(0.24, 0.2))).toBe("high"); // octobre 2026
+  expect(calibration(row(0.2, 0.205))).toBe("fair");
 });
