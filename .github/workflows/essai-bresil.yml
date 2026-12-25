@@ -1,6 +1,6 @@
 name: Essai Brésil
 
-# Essai sur la branche « bresil » seulement : télécharge les données de l'ANAC, compare les calibrations, entraîne.
+# Essai sur la branche « bresil » seulement : télécharge les données de l'ANAC et entraîne (ajouter --compare 6 pour comparer les calibrations).
 # Publie le résultat dans la release d'essai « essai-bresil » ; le site en ligne ne la lit pas.
 on:
   push:
@@ -25,7 +25,7 @@ jobs:
           path: data/bresil
           key: anac-${{ github.run_id }}
           restore-keys: anac-
-      - run: python -m flightdelay.bresil --compare 6 --out artifacts-br | tee rapport.txt
+      - run: python -m flightdelay.bresil --out artifacts-br | tee rapport.txt
         shell: bash # avec « pipefail » : une erreur Python arrête l'essai
       - name: Publication de l'essai (release à part, le site en ligne ne la lit pas)
         env:

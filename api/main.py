@@ -87,8 +87,8 @@ app = FastAPI(title="Flight delay", docs_url="/api/docs", openapi_url="/api/open
 
 class WhatIf(BaseModel):
     carrier: str = Field(min_length=2, max_length=3)
-    origin: str = Field(min_length=3, max_length=3)
-    dest: str = Field(min_length=3, max_length=3)
+    origin: str = Field(min_length=3, max_length=4)
+    dest: str = Field(min_length=3, max_length=4)  # quatre lettres pour quelques petits aéroports brésiliens
     date: date
     dep_time: str = Field(description="HH:MM, heure locale de départ")
     lang: Lang = "fr"

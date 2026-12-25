@@ -279,6 +279,7 @@ REC,SBRF,Guararapes,"Recife, PE",-8.1265,-34.9236,America/Recife
 RIA,SBSM,Santa Maria Airport,"Santa Maria, RS",-29.7114,-53.6882,America/Sao_Paulo
 RIG,SJRG,Rio Grande Airport,"Rio Grande, RS",-32.0817,-52.1633,America/Sao_Paulo
 ROO,SWRD,Rondonopolis Airport,"Rondonópolis, MT",-16.586,-54.7248,America/Cuiaba
+RRJ,SBJR,Jacarepaguá,"Rio de Janeiro, RJ",-22.9875,-43.37,America/Sao_Paulo
 RVD,SWLC,General Leite de Castro Airport,"Rio Verde, GO",-17.8347,-50.9561,America/Sao_Paulo
 SBJ,SNMX,Sao Mateus Airport,"Sao Mateus, ES",-18.7213,-39.8337,America/Sao_Paulo
 SDU,SBRJ,Santos Dumont,"Rio de Janeiro, RJ",-22.9105,-43.1631,America/Sao_Paulo
@@ -287,7 +288,15 @@ SJK,SBSJ,Professor Urbano Ernesto Stumpf Airport,"São José dos Campos, SP",-23
 SJL,SBUA,Sao Gabriel da Cachoeira Airport,"São Gabriel da Cachoeira, AM",-0.1484,-66.9855,America/Manaus
 SJP,SBSR,Sao Jose do Rio Preto Airport,"São José do Rio Preto, SP",-20.8166,-49.4065,America/Sao_Paulo
 SLZ,SBSL,Marechal Cunha Machado,"São Luís, MA",-2.5854,-44.2341,America/Fortaleza
+SMT,SBSO,Adolino Bedin,"Sorriso, MT",-12.4792,-55.6722,America/Cuiaba
+SNAT,SNAT,Aracati,"Aracati, CE",-4.57,-37.8,America/Fortaleza
+SNHS,SNHS,Santa Magalhães,"Serra Talhada, PE",-8.0624,-38.3288,America/Recife
+SNJM,SNJM,Elias Breder,"Manhuaçu, MG",-20.2597,-42.1839,America/Sao_Paulo
+SNLN,SNLN,Linhares,"Linhares, ES",-19.3552,-40.0695,America/Sao_Paulo
+SNSS,SNSS,Salinas,"Salinas, MG",-16.2083,-42.322,America/Sao_Paulo
+SNTS,SNTS,Patos,"Patos, PB",-7.039,-37.2516,America/Fortaleza
 SNZ,SBSC,Santa Cruz Airport,"Rio de Janeiro, RJ",-22.9324,-43.7191,America/Sao_Paulo
+SNZR,SNZR,Paracatu,"Paracatu, MG",-17.2426,-46.8831,America/Sao_Paulo
 SOD,SDCO,Sorocaba Airport,"Sorocaba, SP",-23.478,-47.49,America/Sao_Paulo
 SQM,SWUA,Sao Miguel do Araguaia Airport,"Sao Miguel do Araguaia, GO",-13.3313,-50.1976,America/Sao_Paulo
 SQX,SSOE,Sao Miguel do Oeste Airport,"São Miguel do Oeste, SC",-26.7816,-53.5035,America/Sao_Paulo

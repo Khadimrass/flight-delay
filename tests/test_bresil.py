@@ -131,3 +131,11 @@ def test_nothing_new(tmp_path, monkeypatch):
     monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "sortie"))
     assert bresil.main(["--since", "2026-10", "--out", str(tmp_path / "out")]) == 0
     assert (tmp_path / "sortie").read_text() == "new=false\n" and not (tmp_path / "out").exists()
+
+
+def test_renamed_airport():
+    row = "AZU;1;0;N;SBKP;SBSI;{0} 10:00:00;{0} 10:00:00;{0} 12:20:00;{0} 12:20:00;REALIZADO;N/A".format("2026-10-01")
+    df, _, unknown = bresil.clean_vra(bresil.read_vra(content([row])), bresil.airports())
+    assert df["dest"].tolist() == ["OPS"] and unknown.empty  # Sinop
+    assert bresil.misplaced(df) == {}
+    assert bresil.misplaced(df.assign(distance=5.0)) == {"OPS": 4, "VCP": 4}
