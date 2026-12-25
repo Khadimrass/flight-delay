@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import re
+from contextlib import asynccontextmanager
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -18,6 +19,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
+from flightdelay.latest import newer_artifacts
 from flightdelay.model import CARRIER_NAMES, Predictor, UnknownRoute
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,13 +27,33 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB = Path(os.environ.get("WEB_DIR", ROOT / "frontend" / "dist"))
 Lang = Literal["fr", "en"]
 
-app = FastAPI(title="Flight delay", docs_url="/api/docs", openapi_url="/api/openapi.json")
 _rng = np.random.default_rng()
 
 
 @lru_cache(maxsize=1)
 def predictor() -> Predictor:
-    return Predictor(Path(os.environ.get("ARTIFACTS_DIR", ROOT / "artifacts")))
+    """Le dernier modèle publié (MODEL_RELEASE_URL), sinon celui de ARTIFACTS_DIR."""
+    local = Path(os.environ.get("ARTIFACTS_DIR", ROOT / "artifacts"))
+    release = os.environ.get("MODEL_RELEASE_URL")
+    if release and (newer := newer_artifacts(local, release)):
+        try:
+            return Predictor(newer)
+        except Exception as err:  # modèle publié par une autre version du code : le site doit rester en ligne
+            print(f"Modèle publié illisible ({err!r}) : modèle de l'image gardé", flush=True)
+    return Predictor(local)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Charge le modèle avant la première visite : un seul téléchargement, même si plusieurs requêtes arrivent ensemble."""
+    try:
+        predictor()
+    except FileNotFoundError as err:
+        print(f"Pas de modèle au démarrage : {err}", flush=True)
+    yield
+
+
+app = FastAPI(title="Flight delay", docs_url="/api/docs", openapi_url="/api/openapi.json", lifespan=lifespan)
 
 
 class WhatIf(BaseModel):

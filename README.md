@@ -51,14 +51,16 @@ Test sur **septembre 2026** (563 591 vols jamais vus), entraînement sur septemb
 
 ![Page « Le modèle » : résultats, justesse des probabilités, variables, causes des retards](docs/modele.png)
 
-Les chiffres sont recalculés à chaque entraînement (`metrics.json` dans la release
+Ces résultats sont ceux de la première publication. Les chiffres à jour sont dans l'onglet « Le modèle » du site ; ils sont
+recalculés à chaque entraînement (`metrics.json` dans la release
 [`model-latest`](https://github.com/Khadimrass/flight-delay/releases/tag/model-latest)).
 
 ## Les données
 
 **Bureau of Transportation Statistics, Reporting Carrier On-Time Performance** : une ligne par vol intérieur des compagnies
 américaines qui déclarent leurs données (environ 600 000 vols par mois), avec l'horaire prévu, l'horaire réel, le retard,
-l'annulation et la cause du retard. Données publiques, publiées avec deux à trois mois de décalage.
+l'annulation et la cause du retard. Données publiques, publiées avec un mois et demi environ de décalage
+(entre le 15 et le 20 du mois).
 
 - **Cible** : retard à l'arrivée de 15 minutes ou plus, la définition officielle d'un vol en retard aux États-Unis.
 - Vols **déroutés** retirés (pas d'heure d'arrivée comparable). Vols **annulés** gardés pour les statistiques mais exclus de
@@ -106,13 +108,14 @@ React 19 et TypeScript, construit avec Vite, servi par l'API FastAPI (une seule 
 ## La chaîne automatique
 
 ```
-GitHub Actions, chaque mois (pipeline.yml)
+GitHub Actions, les 17, 21, 25 et 28 du mois (pipeline.yml)
+  s'arrête aussitôt si le modèle publié contient déjà le dernier mois BTS, sinon :
   télécharge les 25 derniers mois publiés par BTS  →  nettoie (Parquet)  →  entraîne et évalue
   →  publie model.txt, calibration, statistiques et mois de démo dans la release « model-latest »
-  →  redéploie la démo (hook Render, facultatif)
 
 Render (Dockerfile en deux étapes)
-  construit le site React (Node)  →  installe l'API Python  →  télécharge les artefacts de la release
+  construit le site React (Node)  →  installe l'API Python  →  copie un modèle de secours
+  au démarrage (donc à chaque réveil) : prend le modèle de la release s'il est plus récent
 ```
 
 La CI (`ci.yml`) vérifie l'API (ruff, pytest) et le site (oxlint, TypeScript, Vitest, construction) à chaque push. Les tests
