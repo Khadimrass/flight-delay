@@ -17,7 +17,7 @@ function Bars({ items, color }: { items: { label: string; value: number }[]; col
   return (
     <ul className="m-0 list-none p-0">
       {items.map((i) => (
-        <li key={i.label} className="grid grid-cols-[minmax(0,190px)_minmax(0,1fr)_52px] items-center gap-2.5 py-1.5">
+        <li key={i.label} className="grid grid-cols-[minmax(0,190px)_minmax(0,1fr)_52px] items-center gap-3 py-2">
           <span className="text-sm">{i.label}</span>
           <span className="h-3 rounded-[3px] bg-line/60">
             <span className="block h-full rounded-[3px]" style={{ width: `${(i.value / max) * 100}%`, background: color }} />
@@ -45,11 +45,11 @@ export function ModelPage() {
   return (
     <div className="min-h-dvh bg-paper text-ink">
       <Header />
-      <main className="mx-auto flex max-w-[1120px] flex-col gap-6 px-5 pt-12 pb-16 md:px-7">
+      <main className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 pt-12 pb-16 md:px-8">
         <div className="max-w-[720px]">
           <p className="text-sm font-bold text-accent">{t("model.kicker")}</p>
-          <h1 className="mt-1.5 font-display text-[44px] leading-[1.02] font-bold md:text-[52px]">{t("model.title")}</h1>
-          <p className="mt-3.5 text-lg leading-relaxed text-soft">{t("model.intro")}</p>
+          <h1 className="mt-2 font-display text-[44px] leading-[1.02] font-bold md:text-[52px]">{t("model.title")}</h1>
+          <p className="mt-4 text-lg leading-relaxed text-soft">{t("model.intro")}</p>
         </div>
 
         {stats.isPending && <Loading text={t("loading")} />}
@@ -57,22 +57,22 @@ export function ModelPage() {
 
         {s && m && (
           <>
-            <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {[
                 [dec(m.model.roc_auc), t("model.kpi.auc", { b: dec(m.baseline_carrier_hour.roc_auc) })],
                 [pct(m.base_rate_test, lang, 1), t("model.kpi.base")],
                 [pct(m.top10_late_rate, lang, 1), t("model.kpi.top")],
                 [num(m.rows.test, lang), t("model.kpi.rows", { month })],
               ].map(([v, label]) => (
-                <div key={label} className="rounded-[18px] border border-line bg-card p-5">
+                <div key={label} className="rounded-[18px] border border-line bg-card p-6">
                   <p className="font-mono text-[28px] font-bold">{v}</p>
-                  <p className="mt-1.5 text-sm leading-snug text-soft">{label}</p>
+                  <p className="mt-2 text-sm leading-snug text-soft">{label}</p>
                 </div>
               ))}
             </div>
 
             <Card>
-              <h2 className="mb-3.5 text-xl font-bold">{t("model.steps")}</h2>
+              <h2 className="mb-4 text-xl font-bold">{t("model.steps")}</h2>
               <ol className="m-0 flex list-none flex-wrap gap-3 p-0">
                 {([1, 2, 3, 4, 5] as const).map((i) => (
                   <li key={i} className="min-w-0 flex-[1_1_180px] rounded-2xl bg-paper p-4">
@@ -89,23 +89,23 @@ export function ModelPage() {
             <div className="grid gap-6 lg:grid-cols-2">
               <Card>
                 <h2 className="text-xl font-bold">{t("model.rel.title")}</h2>
-                <p className="mt-1.5 mb-3 text-sm text-soft">{t("model.rel.sub", { month })}</p>
+                <p className="mt-2 mb-3 text-sm text-soft">{t("model.rel.sub", { month })}</p>
                 <Reliability rows={m.reliability} />
-                <p className="mt-2.5 flex gap-4 text-[13px] text-soft">
-                  <span className="flex items-center gap-1.5">
+                <p className="mt-3 flex gap-4 text-[13px] text-soft">
+                  <span className="flex items-center gap-2">
                     <i className="inline-block size-3 rounded-sm bg-[#aeb9cb]" />
                     {t("model.rel.pred")}
                   </span>
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex items-center gap-2">
                     <i className="inline-block size-3 rounded-sm bg-high" />
                     {t("model.rel.obs")}
                   </span>
                 </p>
-                <p className="mt-2.5 text-sm leading-snug">{t("model.rel.note")}</p>
+                <p className="mt-3 text-sm leading-snug">{t("model.rel.note")}</p>
               </Card>
               <Card>
                 <h2 className="text-xl font-bold">{t("model.imp.title")}</h2>
-                <p className="mt-1.5 mb-3 text-sm text-soft">{t("model.imp.sub")}</p>
+                <p className="mt-2 mb-3 text-sm text-soft">{t("model.imp.sub")}</p>
                 <Bars items={s.stats.importance.slice(0, 8).map((i) => ({ label: feature(i.feature), value: i.gain_share }))} color="var(--ink)" />
               </Card>
             </div>
@@ -113,12 +113,12 @@ export function ModelPage() {
             <div className="grid gap-6 lg:grid-cols-2">
               <Card>
                 <h2 className="text-xl font-bold">{t("model.causes.title")}</h2>
-                <p className="mt-1.5 mb-3 text-sm text-soft">{t("model.causes.sub", { month })}</p>
+                <p className="mt-2 mb-3 text-sm text-soft">{t("model.causes.sub", { month })}</p>
                 <Bars items={s.stats.causes.filter((c) => c.share >= 0.01).map((c) => ({ label: cause(c.cause), value: c.share }))} color="var(--color-high)" />
               </Card>
               <Card>
                 <h2 className="text-xl font-bold">{t("model.limits.title")}</h2>
-                <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-[15px] leading-relaxed">
+                <ul className="mt-3 flex list-disc flex-col gap-2 pl-6 text-[15px] leading-relaxed">
                   <li>{t("model.limits.1")}</li>
                   <li>{t("model.limits.2")}</li>
                   <li>{t("model.limits.3")}</li>

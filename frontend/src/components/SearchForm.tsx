@@ -68,7 +68,7 @@ export function SearchForm({ initial }: { initial?: Partial<SearchValues> }) {
           {error}
         </p>
       )}
-      <button className="flex min-h-[54px] items-center justify-center gap-2.5 rounded-2xl bg-ink text-[17px] font-bold text-paper transition-transform active:scale-[0.99]">
+      <button className="flex min-h-[54px] items-center justify-center gap-3 rounded-2xl bg-ink text-[17px] font-bold text-paper transition-transform active:scale-[0.99]">
         {t("form.submit")} <Icon name="arrow" size={18} />
       </button>
     </form>

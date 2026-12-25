@@ -61,7 +61,7 @@ export function PredictionPage() {
   }
 
   const back = (
-    <button type="button" onClick={() => setEditing(true)} className="inline-flex min-h-9 items-center gap-1.5 self-start text-sm font-bold text-accent">
+    <button type="button" onClick={() => setEditing(true)} className="inline-flex min-h-9 items-center gap-2 self-start text-sm font-bold text-accent">
       <Icon name="back" size={16} /> {t("pred.back")}
     </button>
   );
@@ -84,10 +84,10 @@ export function PredictionPage() {
   const [before, after] = t("pred.ratio", { strong: "\u0000", base: pct(p.base_rate, lang, 1) }).split("\u0000");
 
   const hoursCard = (
-    <section aria-label={t("pred.hours")} className="rounded-[20px] bg-card p-5 shadow-[0_20px_40px_-26px_rgba(20,32,51,0.45)] md:fixed md:right-6 md:bottom-6 md:z-10 md:w-[400px]">
-      <h2 className="mb-1.5 text-base font-bold">{t("pred.hours")}</h2>
+    <section aria-label={t("pred.hours")} className="rounded-[20px] bg-card p-6 shadow-[0_20px_40px_-26px_rgba(20,32,51,0.45)] md:fixed md:right-6 md:bottom-6 md:z-10 md:w-[400px]">
+      <h2 className="mb-2 text-base font-bold">{t("pred.hours")}</h2>
       <HourCurve hours={p.by_hour} current={hour} base={p.base_rate} lang={lang} onPick={pickHour} />
-      <p className="mt-1.5 text-sm leading-snug">
+      <p className="mt-2 text-sm leading-snug">
         {best && best.hour !== hour && best.risk < p.risk - 0.01 ? (
           <>
             {t("pred.best", { h: hourLabel(best.hour, lang), v: "\u0000" }).split("\u0000")[0]}
@@ -114,10 +114,10 @@ export function PredictionPage() {
             {t("pred.subtitle", { carrier: p.flight.carrier_name, date: longDate(p.flight.date, lang), dep: p.flight.dep, arr: p.flight.arr })}
           </p>
         </div>
-        <div className={`flex items-center gap-5 rounded-2xl bg-paper p-4 transition-opacity ${q.isPlaceholderData ? "opacity-60" : ""}`} aria-live="polite">
+        <div className={`flex items-center gap-6 rounded-2xl bg-paper p-4 transition-opacity ${q.isPlaceholderData ? "opacity-60" : ""}`} aria-live="polite">
           <RiskDonut risk={p.risk} base={p.base_rate} />
           <div>
-            <p className={`inline-block rounded-full px-2.5 py-1 text-[13px] font-bold ${LEVEL_STYLE[level]}`}>{t(`level.${level}`)}</p>
+            <p className={`inline-block rounded-full px-3 py-1 text-[13px] font-bold ${LEVEL_STYLE[level]}`}>{t(`level.${level}`)}</p>
             <p className="mt-2 text-[15px] leading-snug">
               {before}
               <strong>{t("pred.ratioStrong", { n: oneIn(p.risk) })}</strong>

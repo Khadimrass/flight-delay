@@ -12,8 +12,8 @@ export function Header() {
     { to: "/modele", label: t("nav.model"), end: false },
   ];
   return (
-    <header className="relative z-20 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-high bg-card/90 px-4 py-3 backdrop-blur md:px-7">
-      <Link to="/" className="flex items-center gap-2.5 text-ink no-underline">
+    <header className="relative z-20 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-high bg-card/90 px-4 py-3 backdrop-blur md:px-8">
+      <Link to="/" className="flex items-center gap-3 text-ink no-underline">
         <span className="flex size-9 -rotate-45 items-center justify-center rounded-[10px] bg-ink text-paper">
           <Icon name="plane" size={18} />
         </span>
@@ -26,7 +26,7 @@ export function Header() {
             to={l.to}
             end={l.end}
             className={({ isActive }) =>
-              `rounded-full px-3.5 py-2.5 text-[15px] font-semibold no-underline transition-colors ${
+              `rounded-full px-4 py-3 text-[15px] font-semibold no-underline transition-colors ${
                 isActive ? "bg-ink text-paper" : "text-ink hover:bg-line/60"
               }`
             }
@@ -36,7 +36,7 @@ export function Header() {
         ))}
       </nav>
       <div className="ml-auto flex items-center gap-2">
-        <div role="group" aria-label={t("nav.lang")} className="flex rounded-full border border-line bg-paper p-[3px]">
+        <div role="group" aria-label={t("nav.lang")} className="flex rounded-full border border-line bg-paper p-1">
           {(["fr", "en"] as const).map((l) => (
             <button
               key={l}

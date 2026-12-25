@@ -196,7 +196,7 @@ export function UsMap({ airports, scene, month, padding }: Props) {
       {hovered && hp && (
         <div
           role="status"
-          className="pointer-events-none absolute z-10 w-56 rounded-2xl bg-ink p-3.5 text-paper shadow-xl"
+          className="pointer-events-none absolute z-10 w-56 rounded-2xl bg-ink p-4 text-paper shadow-xl"
           style={{ left: Math.min(hp[0] + 20, size.w - 236), top: Math.max(8, hp[1] - 120) }}
         >
           <p className="text-[13px] opacity-80">

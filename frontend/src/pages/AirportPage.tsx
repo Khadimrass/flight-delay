@@ -26,7 +26,7 @@ export function AirportPage() {
   );
 
   const back = (
-    <Link to="/" className="inline-flex min-h-9 items-center gap-1.5 self-start text-sm font-bold text-accent no-underline">
+    <Link to="/" className="inline-flex min-h-9 items-center gap-2 self-start text-sm font-bold text-accent no-underline">
       <Icon name="back" size={16} /> {t("airport.back")}
     </Link>
   );
@@ -59,7 +59,7 @@ export function AirportPage() {
           {a.code} · {a.name.replace(/ (International )?Airport$/, "")}
         </h1>
       </div>
-      <div className="flex items-baseline gap-3.5">
+      <div className="flex items-baseline gap-4">
         <p className="font-mono text-[44px] font-bold whitespace-nowrap" style={{ color: riskColor(a.late) }}>
           {pct(a.late, lang, 1)}
         </p>
@@ -68,7 +68,7 @@ export function AirportPage() {
         </p>
       </div>
       <div>
-        <h2 className="mb-1.5 text-base font-bold">{t("airport.byHour")}</h2>
+        <h2 className="mb-2 text-base font-bold">{t("airport.byHour")}</h2>
         <HourBars rows={a.by_hour} label={t("airport.byHour")} />
         {worst && best && (
           <p className="mt-1 text-[13px] text-soft">
@@ -83,7 +83,7 @@ export function AirportPage() {
             <li key={d.code}>
               <Link
                 to={searchToUrl({ ...defaultSearch(), from: a.code, to: d.code })}
-                className="grid grid-cols-[52px_minmax(0,1fr)_64px] items-center gap-2.5 border-t border-line py-2 text-ink no-underline hover:bg-paper"
+                className="grid grid-cols-[52px_minmax(0,1fr)_64px] items-center gap-3 border-t border-line py-2 text-ink no-underline hover:bg-paper"
               >
                 <span className="font-mono text-[15px] font-bold">{d.code}</span>
                 <span className="min-w-0">
@@ -100,7 +100,7 @@ export function AirportPage() {
       </div>
       <Link
         to={searchToUrl({ ...defaultSearch(), from: a.code, to: a.destinations[0]?.code ?? "LGA" })}
-        className="flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-ink text-base font-bold text-paper no-underline"
+        className="flex min-h-[52px] items-center justify-center gap-3 rounded-2xl bg-ink text-base font-bold text-paper no-underline"
       >
         {t("airport.predict", { code: a.code })} <Icon name="arrow" size={18} />
       </Link>

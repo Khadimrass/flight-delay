@@ -75,7 +75,7 @@ export function AirportInput({ label, airports, value, onChange }: Props) {
       />
       {open && (
         <ul id={`${id}-list`} role="listbox" aria-label={label} className="absolute top-full z-30 mt-1 max-h-72 w-72 max-w-[85vw] overflow-auto rounded-xl border border-line bg-card py-1 shadow-xl">
-          {options.length === 0 && <li className="px-3 py-2.5 text-sm text-soft">{t("form.noMatch")}</li>}
+          {options.length === 0 && <li className="px-3 py-3 text-sm text-soft">{t("form.noMatch")}</li>}
           {options.map((a, i) => (
             <li
               key={a.code}
@@ -87,7 +87,7 @@ export function AirportInput({ label, airports, value, onChange }: Props) {
                 pick(a);
               }}
               onMouseEnter={() => setActive(i)}
-              className={`flex cursor-pointer items-baseline gap-3 px-3 py-2.5 ${i === active ? "bg-paper" : ""}`}
+              className={`flex cursor-pointer items-baseline gap-3 px-3 py-3 ${i === active ? "bg-paper" : ""}`}
             >
               <span className="w-10 font-mono text-sm font-bold">{a.code}</span>
               <span className="min-w-0">

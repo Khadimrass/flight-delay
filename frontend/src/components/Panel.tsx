@@ -5,7 +5,7 @@ export function Panel({ children, label }: { children: ReactNode; label: string 
   return (
     <section
       aria-label={label}
-      className="flex w-full flex-col gap-5 self-start rounded-t-[26px] bg-card p-6 shadow-[0_-12px_32px_-18px_rgba(20,32,51,0.45)] md:max-h-full md:overflow-y-auto md:rounded-[22px] md:p-7 md:shadow-[0_24px_48px_-28px_rgba(20,32,51,0.45)]"
+      className="flex w-full flex-col gap-6 self-start rounded-t-[26px] bg-card p-6 shadow-[0_-12px_32px_-18px_rgba(20,32,51,0.45)] md:max-h-full md:overflow-y-auto md:rounded-[22px] md:p-8 md:shadow-[0_24px_48px_-28px_rgba(20,32,51,0.45)]"
     >
       {children}
     </section>
