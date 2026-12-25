@@ -102,8 +102,15 @@ def to_matrix(df: pd.DataFrame, categories: dict[str, list[str]]) -> pd.DataFram
     return X
 
 
+def clock_shift(df: pd.DataFrame) -> pd.Series:
+    """Décalage horaire entre départ et arrivée, en minutes : arrivée − départ − durée, ramené entre −12 h et +12 h."""
+    gap = df["arr_min"].astype("float64") - df["dep_min"].astype("float64") - df["crs_elapsed"].astype("float64")
+    return (gap + 720) % 1440 - 720
+
+
 def typical_lookups(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     """Valeurs habituelles pour le mode « et si » (un vol imaginé à partir d'une route et d'une heure)."""
+    df = df.assign(shift=clock_shift(df))
     return {
         "origin_hour": df.groupby(["origin", "dow", "dep_hour"], observed=True)["origin_hour_deps"]
         .median()
@@ -114,7 +121,12 @@ def typical_lookups(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         .median()
         .reset_index(),
         "route": df.groupby(["origin", "dest"], observed=True)
-        .agg(distance=("distance", "median"), crs_elapsed=("crs_elapsed", "median"), flights=("carrier", "size"))
+        .agg(
+            distance=("distance", "median"),
+            crs_elapsed=("crs_elapsed", "median"),
+            shift=("shift", "median"),
+            flights=("carrier", "size"),
+        )
         .reset_index(),
         "route_carrier": df.groupby(["origin", "dest", "carrier"], observed=True)
         .size()

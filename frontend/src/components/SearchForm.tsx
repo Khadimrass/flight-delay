@@ -11,11 +11,11 @@ const field = "min-h-12 w-full min-w-0 rounded-xl border-[1.5px] border-line bg-
 const label = "flex min-w-0 flex-1 flex-col gap-1 text-[13px] font-semibold text-soft";
 
 export function SearchForm({ initial }: { initial?: Partial<SearchValues> }) {
-  const { t } = useI18n();
+  const { t, country } = useI18n();
   const navigate = useNavigate();
-  const map = useQuery({ queryKey: ["map"], queryFn: api.map, staleTime: Infinity });
-  const meta = useQuery({ queryKey: ["meta"], queryFn: api.meta, staleTime: Infinity });
-  const [v, setV] = useState<SearchValues>({ ...defaultSearch(), ...initial });
+  const map = useQuery({ queryKey: ["map", country], queryFn: () => api.map(country), staleTime: Infinity });
+  const meta = useQuery({ queryKey: ["meta", country], queryFn: () => api.meta(country), staleTime: Infinity });
+  const [v, setV] = useState<SearchValues>({ ...defaultSearch(country), ...initial });
   const [error, setError] = useState<string | null>(null);
   const [turns, setTurns] = useState(0);
   const airports = map.data?.airports ?? [];
@@ -27,7 +27,7 @@ export function SearchForm({ initial }: { initial?: Partial<SearchValues> }) {
     if (!codes.has(v.from) || !codes.has(v.to)) return setError(t("form.pickAirport"));
     if (v.from === v.to) return setError(t("form.sameAirport"));
     setError(null);
-    navigate(searchToUrl(v));
+    navigate(searchToUrl(country, v));
   };
 
   return (

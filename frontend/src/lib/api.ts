@@ -1,5 +1,7 @@
 /** Accès à l'API FastAPI (même origine en production, proxy Vite en développement). */
 
+import type { Country } from "./country";
+
 export type Lang = "fr" | "en";
 
 export interface Factor {
@@ -73,6 +75,7 @@ export interface PredictQuery {
   date: string;
   dep_time: string;
   lang: Lang;
+  country: Country;
 }
 
 export interface Prediction {
@@ -129,11 +132,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+const of = (country: Country) => (country === "us" ? "" : `?country=${country}`);
+
 export const api = {
-  meta: () => request<Meta>("/api/meta"),
-  map: () => request<MapData>("/api/map"),
-  airport: (code: string) => request<AirportDetail>(`/api/airports/${encodeURIComponent(code)}`),
-  stats: () => request<Stats>("/api/stats"),
+  countries: () => request<{ countries: Country[] }>("/api/countries"),
+  meta: (c: Country) => request<Meta>(`/api/meta${of(c)}`),
+  map: (c: Country) => request<MapData>(`/api/map${of(c)}`),
+  airport: (c: Country, code: string) => request<AirportDetail>(`/api/airports/${encodeURIComponent(code)}${of(c)}`),
+  stats: (c: Country) => request<Stats>(`/api/stats${of(c)}`),
   predict: (q: PredictQuery) =>
     request<Prediction>("/api/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(q) }),
 };

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, type Dispatch, type SetStateAction } from "react";
-import type { MapScene } from "../components/UsMap";
+import type { MapScene } from "../components/CountryMap";
 
 export const SceneCtx = createContext<Dispatch<SetStateAction<MapScene>> | null>(null);
 

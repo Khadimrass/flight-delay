@@ -26,7 +26,9 @@ RUN mkdir -p artifacts && python -c "import urllib.request,sys; urllib.request.u
 COPY api ./api
 COPY --from=front /front/dist ./frontend/dist
 
-ENV ARTIFACTS_DIR=/app/artifacts WEB_DIR=/app/frontend/dist \
-    MODEL_RELEASE_URL=https://github.com/Khadimrass/flight-delay/releases/download/model-latest
+# MALLOC_ARENA_MAX : moins de mémoire réservée par fil d'exécution (l'instance gratuite n'a que 512 Mo)
+ENV MALLOC_ARENA_MAX=2 ARTIFACTS_DIR=/app/artifacts WEB_DIR=/app/frontend/dist \
+    MODEL_RELEASE_URL=https://github.com/Khadimrass/flight-delay/releases/download/model-latest \
+    MODEL_RELEASE_URL_BR=https://github.com/Khadimrass/flight-delay/releases/download/model-br-latest
 EXPOSE 8000
 CMD ["sh", "-c", "uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

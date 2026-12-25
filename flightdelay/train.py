@@ -55,12 +55,20 @@ DEMO_COLUMNS = [
 ]  # fmt: skip
 
 
-def split_by_month(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list[str]]:
+def split_by_month(
+    df: pd.DataFrame, valid_months: int = 1
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list[str]]:
     months = sorted(df["flight_date"].dt.strftime("%Y-%m").unique())
-    if len(months) < 3:
-        raise ValueError("Il faut au moins 3 mois de données (entraînement, validation, test).")
+    if len(months) < 2 + valid_months:
+        raise ValueError(f"Il faut au moins {2 + valid_months} mois de données (entraînement, validation, test).")
     key = df["flight_date"].dt.strftime("%Y-%m")
-    return df[key.isin(months[:-2])], df[key == months[-2]], df[key == months[-1]], months
+    first_valid = -1 - valid_months
+    return (
+        df[key.isin(months[:first_valid])],
+        df[key.isin(months[first_valid:-1])],
+        df[key == months[-1]],
+        months,
+    )
 
 
 def baseline_rates(train: pd.DataFrame, other: pd.DataFrame) -> np.ndarray:
@@ -112,11 +120,19 @@ def train(
     out: Path,
     max_train_rows: int = 6_000_000,
     num_rounds: int = 3000,
+    country: str = "us",
     holidays: pd.DatetimeIndex | None = None,
+    valid_months: int = 1,
+    refit: bool = False,
 ) -> dict:
+    """Entraîne, évalue et écrit les artefacts.
+
+    `valid_months` : nombre de mois qui servent à arrêter l'entraînement et à calibrer les probabilités.
+    `refit` : une fois la calibration faite, réentraîne sur tous les mois avant le test, avec le même nombre d'arbres.
+    """
     out.mkdir(parents=True, exist_ok=True)
     df = add_features(load_months(data_dir), holidays)
-    train_df, valid_df, test_df, months = split_by_month(df)
+    train_df, valid_df, test_df, months = split_by_month(df, valid_months)
     fit, val, tst = (d[d["late"].notna()] for d in (train_df, valid_df, test_df))
     if len(fit) > max_train_rows:
         fit = fit.sample(max_train_rows, random_state=42)
@@ -134,19 +150,31 @@ def train(
     )
     raw_val = booster.predict(Xv, num_iteration=booster.best_iteration)
     iso = IsotonicRegression(out_of_bounds="clip", y_min=0.0, y_max=1.0).fit(raw_val, yv)
-    p_test = iso.predict(booster.predict(Xt, num_iteration=booster.best_iteration))
+    rounds = booster.best_iteration
+    if refit:
+        every = pd.concat([fit, val])
+        fit = every.sample(max_train_rows, random_state=42) if len(every) > max_train_rows else every
+        final = lgb.Dataset(
+            to_matrix(fit, categories), fit["late"].to_numpy(dtype=np.int8), categorical_feature=CATEGORICAL
+        )
+        booster = lgb.train(PARAMS, final, num_boost_round=rounds)
+    p_test = iso.predict(booster.predict(Xt, num_iteration=rounds))
     p_base = baseline_rates(fit, tst)
 
     order = np.argsort(-p_test)
     top10 = order[: max(1, len(order) // 10)]
     metrics = {
-        "months": {"train": months[:-2], "valid": months[-2], "test": months[-1]},
+        "months": {
+            "train": months[: -1 - valid_months],
+            "valid": months[-2] if valid_months == 1 else f"{months[-1 - valid_months]}/{months[-2]}",
+            "test": months[-1],
+        },
         "rows": {"train": int(len(fit)), "valid": int(len(val)), "test": int(len(tst))},
         "base_rate_test": round(float(yt.mean()), 4),
         "model": scores(yt, p_test),
         "baseline_carrier_hour": scores(yt, p_base),
         "top10_late_rate": round(float(yt[top10].mean()), 4),
-        "best_iteration": int(booster.best_iteration),
+        "best_iteration": int(rounds),
         "reliability": reliability(yt, p_test),
         "trained_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
@@ -195,11 +223,19 @@ def train(
     )  # fmt: skip
     airports.to_parquet(lookups_dir / "airports.parquet", index=False)
 
-    booster.save_model(out / "model.txt", num_iteration=booster.best_iteration)
+    booster.save_model(out / "model.txt", num_iteration=rounds)
     (out / "calibration.json").write_text(
         json.dumps({"x": iso.X_thresholds_.tolist(), "y": iso.y_thresholds_.tolist()})
     )
-    meta = {"features": FEATURES, "categorical": CATEGORICAL, "categories": categories, "months": metrics["months"]}
+    meta = {
+        "country": country,
+        "features": FEATURES,
+        "categorical": CATEGORICAL,
+        "categories": categories,
+        "months": metrics["months"],
+    }
+    if holidays is not None:
+        meta["holidays"] = [d.strftime("%Y-%m-%d") for d in holidays]
     for name, payload in (("metrics", metrics), ("stats", stats), ("meta", meta)):
         (out / f"{name}.json").write_text(json.dumps(payload, ensure_ascii=False, indent=1))
     return metrics

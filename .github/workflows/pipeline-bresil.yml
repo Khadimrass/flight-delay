@@ -1,0 +1,60 @@
+name: Données et modèle (Brésil)
+
+# Même principe que « Données et modèle », avec les vols publiés par l'ANAC : télécharge, entraîne, évalue,
+# puis publie la release « model-br-latest ». Le site propose le Brésil dès qu'elle existe.
+on:
+  workflow_dispatch:
+  schedule:
+    # L'ANAC publie un mois environ quatre semaines après sa fin. Dès que le modèle publié contient
+    # le dernier mois, les essais suivants s'arrêtent sans rien réentraîner.
+    - cron: "41 4 2,6,12,28 * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pipeline-bresil
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[bresil]"
+
+      - name: Dernier mois du modèle publié
+        id: published
+        if: github.event_name == 'schedule' # un lancement à la main réentraîne toujours
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release download model-br-latest --pattern metrics.json --output published.json; then
+            echo "since=--since $(python -c 'import json; print(json.load(open("published.json"))["months"]["test"])')" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/cache@v4
+        with:
+          path: data/bresil
+          key: anac-${{ github.run_id }}
+          restore-keys: anac-
+
+      - name: Téléchargement, entraînement et évaluation
+        id: bresil
+        run: python -m flightdelay.bresil --out artifacts-br ${{ steps.published.outputs.since }}
+
+      - name: Publication
+        if: steps.bresil.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar -czf model-artifacts.tar.gz -C artifacts-br .
+          if ! gh release view model-br-latest >/dev/null 2>&1; then
+            gh release create model-br-latest --title "Modèle Brésil et données de démo" --notes "Mis à jour automatiquement par le workflow « Données et modèle (Brésil) »." --latest=false
+          fi
+          gh release upload model-br-latest model-artifacts.tar.gz artifacts-br/metrics.json --clobber

@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { MapShell } from "./components/MapShell";
 import { ScrollToTop } from "./components/ScrollToTop";
+import { COUNTRIES, inCountry } from "./lib/country";
 import { AirportPage } from "./pages/AirportPage";
 import { MapPage } from "./pages/MapPage";
 import { NotFound } from "./pages/NotFound";
@@ -15,19 +16,24 @@ export default function App() {
     <>
       <ScrollToTop />
       <Routes>
-        <Route element={<MapShell />}>
-          <Route index element={<MapPage />} />
-          <Route path="aeroport/:code" element={<AirportPage />} />
-          <Route path="prediction" element={<PredictionPage />} />
-        </Route>
-        <Route
-          path="modele"
-          element={
-            <Suspense fallback={null}>
-              <ModelPage />
-            </Suspense>
-          }
-        />
+        {COUNTRIES.map((c) => (
+          // La clé repart d'une carte et d'un formulaire neufs quand on change de pays
+          <Route key={c} path={inCountry(c, "/")}>
+            <Route element={<MapShell key={c} />}>
+              <Route index element={<MapPage />} />
+              <Route path="aeroport/:code" element={<AirportPage />} />
+              <Route path="prediction" element={<PredictionPage />} />
+            </Route>
+            <Route
+              path="modele"
+              element={
+                <Suspense fallback={null}>
+                  <ModelPage key={c} />
+                </Suspense>
+              }
+            />
+          </Route>
+        ))}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>

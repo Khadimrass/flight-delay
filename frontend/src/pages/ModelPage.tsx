@@ -1,5 +1,6 @@
 import { useQueries } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { CountrySwitch } from "../components/CountrySwitch";
 import { Header } from "../components/Header";
 import { Icon } from "../components/Icon";
 import { ErrorBox, Loading } from "../components/Panel";
@@ -31,15 +32,16 @@ function Bars({ items, color }: { items: { label: string; value: number }[]; col
 }
 
 export function ModelPage() {
-  const { t, lang, feature, cause } = useI18n();
+  const { t, lang, country, feature, cause } = useI18n();
   const [stats, meta] = useQueries({
     queries: [
-      { queryKey: ["stats"], queryFn: api.stats, staleTime: Infinity },
-      { queryKey: ["meta"], queryFn: api.meta, staleTime: Infinity },
+      { queryKey: ["stats", country], queryFn: () => api.stats(country), staleTime: Infinity },
+      { queryKey: ["meta", country], queryFn: () => api.meta(country), staleTime: Infinity },
     ],
   });
   const s = stats.data;
   const m = s?.metrics;
+  const causes = s?.stats.causes.filter((c) => c.share >= 0.01) ?? [];
   const month = m ? monthName(m.months.test, lang) : "";
   const dec = (v: number, digits = 3) => v.toLocaleString(lang === "fr" ? "fr-FR" : "en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
@@ -47,6 +49,7 @@ export function ModelPage() {
     <div className="min-h-dvh bg-paper text-ink">
       <Header />
       <main className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 pt-12 pb-16 md:px-8">
+        <CountrySwitch className="self-start lg:hidden" />
         <div className="max-w-[720px]">
           <p className="text-sm font-bold text-accent">{t("model.kicker")}</p>
           <h1 className="masked mt-2 font-display text-[44px] leading-[1.02] font-bold md:text-[52px]">{t("model.title")}</h1>
@@ -113,9 +116,18 @@ export function ModelPage() {
 
             <div className="grid gap-6 lg:grid-cols-2">
               <Card>
-                <h2 className="text-xl font-bold">{t("model.causes.title")}</h2>
-                <p className="mt-2 mb-3 text-sm text-soft">{t("model.causes.sub", { month })}</p>
-                <Bars items={s.stats.causes.filter((c) => c.share >= 0.01).map((c) => ({ label: cause(c.cause), value: c.share }))} color="var(--color-high)" />
+                {causes.length > 0 ? (
+                  <>
+                    <h2 className="text-xl font-bold">{t("model.causes.title")}</h2>
+                    <p className="mt-2 mb-3 text-sm text-soft">{t("model.causes.sub", { month })}</p>
+                    <Bars items={causes.map((c) => ({ label: cause(c.cause), value: c.share }))} color="var(--color-high)" />
+                  </>
+                ) : (
+                  <>
+                    <h2 className="text-xl font-bold">{t("model.noCauses.title")}</h2>
+                    <p className="mt-3 text-[15px] leading-relaxed">{t("model.noCauses.d")}</p>
+                  </>
+                )}
               </Card>
               <Card>
                 <h2 className="text-xl font-bold">{t("model.limits.title")}</h2>

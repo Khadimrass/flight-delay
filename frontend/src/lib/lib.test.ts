@@ -1,5 +1,6 @@
 import { matchAirports } from "./airports";
 import type { MapAirport } from "./api";
+import { countryFromPath, samePage } from "./country";
 import { num, pct } from "./format";
 import { translate } from "./i18n";
 import { calibration, oneIn, riskColor, riskLevel } from "./risk";
@@ -73,4 +74,26 @@ it("dit si les probabilités sont basses, hautes ou justes", () => {
   expect(calibration(row(0.2, 0.24))).toBe("low"); // septembre 2026
   expect(calibration(row(0.24, 0.2))).toBe("high"); // octobre 2026
   expect(calibration(row(0.2, 0.205))).toBe("fair");
+});
+
+describe("pays", () => {
+  it("lit le pays dans l'adresse", () => {
+    expect(countryFromPath("/")).toBe("us");
+    expect(countryFromPath("/br")).toBe("br");
+    expect(countryFromPath("/br/aeroport/GRU")).toBe("br");
+    expect(countryFromPath("/bravo")).toBe("us");
+  });
+
+  it("change de pays en gardant la page quand elle existe ailleurs", () => {
+    expect(samePage("/modele", "br")).toBe("/br/modele");
+    expect(samePage("/br/modele", "us")).toBe("/modele");
+    expect(samePage("/br/aeroport/GRU", "us")).toBe("/");
+    expect(samePage("/", "br")).toBe("/br");
+  });
+
+  it("adapte les textes au pays, et garde les textes communs", () => {
+    expect(translate("fr", "home.lede", undefined, "br")).toContain("vols brésiliens");
+    expect(translate("fr", "home.lede")).toContain("vols américains");
+    expect(translate("en", "form.submit", undefined, "br")).toBe("Estimate the risk");
+  });
 });

@@ -1,13 +1,13 @@
 name: Essai Brésil
 
-# Essai sur la branche « bresil » seulement : télécharge les données de l'ANAC, entraîne, affiche les scores.
-# Ne publie aucune release et ne touche pas au site.
+# Essai sur la branche « bresil » seulement : télécharge les données de l'ANAC, compare les calibrations, entraîne.
+# Publie le résultat dans la release d'essai « essai-bresil » ; le site en ligne ne la lit pas.
 on:
   push:
     branches: [bresil]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   essai:
@@ -25,9 +25,14 @@ jobs:
           path: data/bresil
           key: anac-${{ github.run_id }}
           restore-keys: anac-
-      - run: python -m flightdelay.bresil --months 25 --tests 3
-      - run: cat essai-bresil/rapport.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: essai-bresil
-          path: essai-bresil/rapport.*
+      - run: python -m flightdelay.bresil --compare 6 --out artifacts-br | tee rapport.txt
+        shell: bash # avec « pipefail » : une erreur Python arrête l'essai
+      - name: Publication de l'essai (release à part, le site en ligne ne la lit pas)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar -czf model-artifacts.tar.gz -C artifacts-br .
+          if ! gh release view essai-bresil >/dev/null 2>&1; then
+            gh release create essai-bresil --title "Essai Brésil" --notes "Modèle d'essai de la branche « bresil »." --prerelease --latest=false
+          fi
+          gh release upload essai-bresil model-artifacts.tar.gz rapport.txt --clobber

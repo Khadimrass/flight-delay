@@ -8,6 +8,7 @@ Deux façons de prédire :
 
 from __future__ import annotations
 
+import ctypes
 import gc
 import json
 from dataclasses import dataclass
@@ -21,7 +22,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from .features import FEATURES, holiday_distance, to_matrix
+from .features import FEATURES, clock_shift, holiday_distance, to_matrix
 
 CARRIER_NAMES = {
     "9E": "Endeavor Air", "AA": "American Airlines", "AS": "Alaska Airlines", "B6": "JetBlue", "C5": "CommuteAir",
@@ -29,7 +30,13 @@ CARRIER_NAMES = {
     "HA": "Hawaiian Airlines", "MQ": "Envoy Air", "NK": "Spirit", "OH": "PSA Airlines", "OO": "SkyWest",
     "PT": "Piedmont", "QX": "Horizon Air", "UA": "United Airlines", "WN": "Southwest", "YX": "Republic Airways",
     "ZW": "Air Wisconsin",
+    # Brésil : codes OACI (trois lettres)
+    "ABJ": "Abaeté", "ACN": "Azul Conecta", "AZU": "Azul", "GLO": "GOL", "PAM": "MAP", "PTB": "Voepass",
+    "SID": "Sideral", "TAM": "LATAM", "TTL": "Total",
 }  # fmt: skip
+
+# Coordonnées et noms des aéroports, par pays
+AIRPORTS = {"us": "airports.csv", "br": "airports_br.csv"}
 
 DAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]  # fmt: skip
@@ -64,10 +71,20 @@ class Predictor:
         cal = json.loads((folder / "calibration.json").read_text())
         self.cal_x, self.cal_y = np.array(cal["x"]), np.array(cal["y"])
         self.meta = json.loads((folder / "meta.json").read_text())
+        self.country = self.meta.get("country", "us")
+        days = self.meta.get("holidays")
+        self.holidays = None if days is None else pd.DatetimeIndex(pd.to_datetime(days))
+        self.holiday_days = lru_cache(maxsize=512)(self._holiday_days)
         self.metrics = json.loads((folder / "metrics.json").read_text())
         self.stats = json.loads((folder / "stats.json").read_text())
         self.flights = load_flights(folder / "flights.parquet")
         self.lookups = {p.stem: pd.read_parquet(p) for p in (folder / "lookups").glob("*.parquet")}
+        if "shift" not in self.lookups["route"]:  # modèle publié avant l'ajout de cette colonne
+            route = ["origin", "dest"]
+            known = self.flights[route].astype(str).assign(shift=clock_shift(self.flights))
+            shift = known.groupby(route)["shift"].median().reset_index()
+            typed = self.lookups["route"].astype({c: str for c in route})
+            self.lookups["route"] = typed.merge(shift, how="left", on=route).fillna({"shift": 0.0})
         self.categories = self.meta["categories"]
         self.cities = dict(zip(self.lookups["airports"]["code"], self.lookups["airports"]["city"], strict=True))
         self._build_geo()
@@ -86,6 +103,9 @@ class Predictor:
             self._typical[table] = {
                 (*k, c): v for c in t.columns if c not in cols for k, v in zip(keys_list, t[c].tolist(), strict=True)
             }
+        for table in ("origin_hour", "dest_hour", "origin_day", "carrier_leg"):
+            del self.lookups[table]  # déjà rangées dans _typical
+        free_memory()
 
     # ---------- calcul ----------
 
@@ -104,6 +124,8 @@ class Predictor:
             key = GROUPS.get(feature, feature)
             grouped[key] = grouped.get(key, 0.0) + float(value)
         describe = self._describe_en if lang == "en" else self._describe
+        if pd.isna(row["tail_leg"]) and not grouped["aircraft_day"]:
+            del grouped["aircraft_day"]  # pays sans immatriculations : la variable n'existe pas dans le modèle
         factors = [Factor(k, *describe(k, row), round(v, 3)) for k, v in grouped.items()]
         factors.sort(key=lambda f: -abs(f.effect))
         return factors[:top]
@@ -183,7 +205,7 @@ class Predictor:
     # ---------- carte et aéroports ----------
 
     def _build_geo(self) -> None:
-        coords = pd.read_csv(Path(__file__).with_name("airports.csv")).set_index("code")
+        coords = pd.read_csv(Path(__file__).with_name(AIRPORTS[self.country])).set_index("code")
         self.airport_names = coords["name"].to_dict()
         scored = self.flights[self.flights["late"].notna()]
         g = scored.groupby("origin", observed=True).agg(flights=("late", "size"), late=("late", "mean"))
@@ -311,7 +333,7 @@ class Predictor:
             rc[(rc["origin"] == origin) & (rc["dest"] == dest) & (rc["carrier"] == carrier)]["flights"].sum()
         )
         dist, elapsed = float(route["distance"].iloc[0]), float(route["crs_elapsed"].iloc[0])
-        arr_min = min(dep_min + int(elapsed), 23 * 60 + 59)
+        arr_min = int(dep_min + elapsed + float(route["shift"].iloc[0])) % 1440  # heure locale à l'arrivée
         dow, dep_hour, arr_hour = day.weekday(), dep_min // 60, arr_min // 60
 
         def typical(table: str, keys: dict, col: str, fallback: float) -> float:
@@ -327,11 +349,14 @@ class Predictor:
             "origin_day_deps": typical("origin_day", {"origin": origin, "dow": dow}, "origin_day_deps", 50),
             "tail_leg": typical("carrier_leg", {"carrier": carrier, "dep_hour": dep_hour}, "tail_leg", np.nan),
             "tail_legs_day": typical("carrier_leg", {"carrier": carrier, "dep_hour": dep_hour}, "tail_legs_day", np.nan),
-            "holiday_days": holiday_days(day),
+            "holiday_days": self.holiday_days(day),
         })  # fmt: skip
         if not np.isnan(row["tail_leg"]):
             row["tail_leg"], row["tail_legs_day"] = round(row["tail_leg"]), round(row["tail_legs_day"])
         return row, operated, int(route["flights"].iloc[0])
+
+    def _holiday_days(self, day: Date) -> int:
+        return int(holiday_distance(pd.Series([pd.Timestamp(day)]), holidays=self.holidays).iloc[0])
 
     def what_if(
         self, carrier: str, origin: str, dest: str, day: Date, dep_min: int, lang: str = "fr", by_hour: bool = False
@@ -358,19 +383,23 @@ class Predictor:
         return result
 
 
-@lru_cache(maxsize=512)
-def holiday_days(day: Date) -> int:
-    return int(holiday_distance(pd.Series([pd.Timestamp(day)])).iloc[0])
+def free_memory() -> None:
+    """Rend au système la mémoire de travail du chargement (sous Linux, elle reste sinon réservée au processus)."""
+    gc.collect()
+    pa.default_memory_pool().release_unused()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass  # autre système : sans conséquence
 
 
 def load_flights(path: Path) -> pd.DataFrame:
     """Mois de démo en mémoire, le plus léger possible (la démo tourne sur une petite instance de 512 Mo)."""
     cols = [c for c in pq.read_schema(path).names if c not in ("origin_city", "dest_city")]
     table = pq.read_table(path, columns=cols, read_dictionary=["carrier", "tail", "origin", "dest"])
-    flights = table.to_pandas()
+    flights = table.to_pandas(split_blocks=True, self_destruct=True)
     del table
-    gc.collect()
-    pa.default_memory_pool().release_unused()
+    free_memory()
     for col in ("late", "risk"):
         flights[col] = flights[col].astype("float32")
     return flights

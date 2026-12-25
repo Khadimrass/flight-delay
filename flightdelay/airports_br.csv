@@ -1,0 +1,331 @@
+code,icao,name,city,lat,lon,tz
+AAG,SSYA,Arapoti Airport,"Arapoti, PR",-24.1039,-49.7891,America/Sao_Paulo
+AAI,SWRA,Arraias Airport,"Arraias, TO",-13.0239,-46.8856,America/Araguaina
+AAX,SBAX,Araxa Airport,"Araxá, MG",-19.5632,-46.9604,America/Sao_Paulo
+AFL,SBAT,Alta Floresta Airport,"Alta Floresta, MT",-9.8664,-56.105,America/Cuiaba
+AIF,SBAS,Marcelo Pires Halzhausen Airport,"Assis, SP",-22.64,-50.4531,America/Sao_Paulo
+AIR,SSOU,Aripuanã Airport,"Aripuanã, MT",-10.1855,-59.4578,America/Cuiaba
+AJU,SBAR,Santa Maria,"Aracaju, SE",-10.984,-37.0703,America/Maceio
+ALQ,SSLT,Alegrete Novo Airport,"Alegrete, RS",-29.8127,-55.8934,America/Sao_Paulo
+ALT,SDWQ,Alenquer Airport,"Alenquer, PA",-1.9169,-54.7228,America/Santarem
+AMJ,SNAR,Cirilo Queiroz Airport,"Almenara, MG",-16.1839,-40.6672,America/Sao_Paulo
+APQ,SNAL,Arapiraca Airport,"Arapiraca, AL",-9.7754,-36.6292,America/Maceio
+APS,SWNS,Anapolis Airport,"Anápolis, GO",-16.3623,-48.9271,America/Sao_Paulo
+APU,SSAP,Apucarana Airport,"Apucarana, PR",-23.6095,-51.3845,America/Sao_Paulo
+APX,SSOG,Arapongas Airport,"Arapongas, PR",-23.3529,-51.4917,America/Sao_Paulo
+APY,SNAI,Alto Parnaiba Airport,"Alto Parnaiba, MA",-9.0836,-45.9506,America/Fortaleza
+AQA,SBAQ,Araraquara Airport,"Araraquara, SP",-21.812,-48.133,America/Sao_Paulo
+AQM,SJOG,Ariquemes Airport,"Ariquemes, RO",-9.8847,-63.0489,America/Porto_Velho
+ARS,SWEC,Estancia das Cascatas Airport,"Aragarcas, GO",-15.8967,-52.0956,America/Sao_Paulo
+ARU,SBAU,Aracatuba Airport,"Araçatuba, SP",-21.1413,-50.4247,America/Sao_Paulo
+ATM,SBHT,Altamira Airport,"Altamira, PA",-3.2539,-52.254,America/Santarem
+AUX,SWGN,Araguaina Airport,"Araguaína, TO",-7.2279,-48.2405,America/Araguaina
+AXE,SSXX,Xanxere Airport,"Xanxere, SC",-26.8756,-52.373,America/Sao_Paulo
+AZL,SWTU,Fazenda Tucunare Airport,"Sapezal, MT",-13.4655,-58.8669,America/Cuiaba
+BAT,SBBT,Chafei Amsei Airport,"Barretos, SP",-20.5845,-48.5941,America/Sao_Paulo
+BAU,SBBU,Bauru Airport,"Bauru, SP",-22.345,-49.0538,America/Sao_Paulo
+BAZ,SWBC,Barcelos Airport,"Barcelos, AM",-0.9813,-62.9196,America/Manaus
+BCR,SWNK,Novo Campo Airport,"Boca do Acre, AM",-8.8346,-67.3124,America/Manaus
+BDC,SNBC,Barra do Corda Airport,"Barra do Corda, MA",-5.5025,-45.2158,America/Fortaleza
+BEL,SBBE,Val-de-Cans,"Belém, PA",-1.3793,-48.4763,America/Belem
+BFH,SBBI,Bacacheri Airport,"Curitiba, PR",-25.4051,-49.232,America/Sao_Paulo
+BGV,SSBG,Aeroclube de Bento Goncalves Airport,"Bento Gonçalves, RS",-29.1483,-51.5364,America/Sao_Paulo
+BGX,SBBG,Comandante Gustavo Kraemer Airport,"Bagé, RS",-31.3905,-54.1122,America/Sao_Paulo
+BJP,SBBP,Aeroporto Estadual Arthur Siqueira Airport,"Bragança Paulista, SP",-22.9792,-46.5375,America/Sao_Paulo
+BMS,SNBU,Socrates Mariani Bittencourt Airport,"Brumado, BA",-14.2554,-41.8175,America/Bahia
+BNU,SSBL,Blumenau Airport,"Blumenau, SC",-26.8306,-49.0903,America/Sao_Paulo
+BPG,SBBW,Barra do Garcas Airport,"Barra do Garças, MT",-15.8613,-52.3889,America/Cuiaba
+BPS,SBPS,Porto Seguro,"Porto Seguro, BA",-16.4386,-39.0809,America/Bahia
+BQQ,SNBX,Barra Airport,"Barra, BA",-11.0808,-43.1475,America/Bahia
+BRA,SNBR,Barreiras Airport,"Barreiras, BA",-12.0789,-45.009,America/Bahia
+BRB,SSRS,Barreirinhas Airport,"Barreirinhas, MA",-2.7556,-42.81,America/Fortaleza
+BSB,SBBR,Presidente Juscelino Kubitschek,"Brasília, DF",-15.8692,-47.9208,America/Sao_Paulo
+BSS,SNBS,Balsas Airport,"Balsas, MA",-7.526,-46.0533,America/Fortaleza
+BVB,SBBV,Atlas Brasil Cantanhede,"Boa Vista, RR",2.8414,-60.6922,America/Boa_Vista
+BVH,SBVH,Vilhena Airport,"Vilhena, RO",-12.6944,-60.0983,America/Porto_Velho
+BVM,SNBL,Belmonte Airport,"Belmonte, BA",-15.8717,-38.8719,America/Bahia
+BVS,SNVS,Breves Airport,"Breves, PA",-1.6365,-50.4436,America/Belem
+BYO,SBDB,Bonito Airport,"Bonito, MS",-21.2294,-56.4561,America/Campo_Grande
+BZC,SBBZ,Umberto Modiano Airport,"Cabo Frio, RJ",-22.771,-41.9629,America/Sao_Paulo
+CAC,SBCA,Cascavel Airport,"Cascavel, PR",-25.0003,-53.5008,America/Sao_Paulo
+CAF,SWCA,Carauari Airport,"Carauari, AM",-4.8715,-66.8975,America/Manaus
+CAU,SNRU,Caruaru Airport,"Caruaru, PE",-8.2824,-36.0135,America/Recife
+CAW,SBCP,Bartolomeu Lisandro Airport,"Campos dos Goytacazes, RJ",-21.6983,-41.3017,America/Sao_Paulo
+CBW,SSKM,Campo Mourao Airport,"Campo Mourao, PR",-24.0092,-52.3568,America/Sao_Paulo
+CCI,SSCK,Concordia Airport,"Concordia, SC",-27.1806,-52.0527,America/Sao_Paulo
+CCM,SBCM,Forquilhinha - Criciuma Airport,"Criciúma, SC",-28.7244,-49.4214,America/Sao_Paulo
+CCX,SWKC,Caceres Airport,"Cáceres, MT",-16.0436,-57.6299,America/Cuiaba
+CDI,SNKI,Cachoeiro do Itapemirim Airport,"Cachoeiro do Itapemirim, ES",-20.8343,-41.1856,America/Sao_Paulo
+CDJ,SBAA,Conceicao do Araguaia Airport,"Conceição do Araguaia, PA",-8.3483,-49.3015,America/Belem
+CEL,SSCN,Canela Airport,"Canela, RS",-29.3702,-50.832,America/Sao_Paulo
+CFB,SBCB,Cabo Frio Airport,"Cabo Frio, RJ",-22.9217,-42.0743,America/Sao_Paulo
+CFC,SBCD,Caçador Airport,"Caçador, SC",-26.7881,-50.94,America/Sao_Paulo
+CFO,SJHG,Confresa Airport,"Confresa, MT",-10.6344,-51.5636,America/Cuiaba
+CGB,SBCY,Marechal Rondon,"Cuiabá, MT",-15.6529,-56.1167,America/Cuiaba
+CGH,SBSP,Congonhas,"São Paulo, SP",-23.6261,-46.6564,America/Sao_Paulo
+CGR,SBCG,Campo Grande Airport,"Campo Grande, MS",-20.4687,-54.6725,America/Campo_Grande
+CIZ,SWKO,Coari Airport,"Coari, AM",-4.1341,-63.1326,America/Manaus
+CKO,SSCP,Cornelio Procopio Airport,"Cornelio Procopio, PR",-23.1525,-50.6025,America/Sao_Paulo
+CKS,SBCJ,Carajas Airport,"Carajás, PA",-6.1153,-50.0014,America/Belem
+CLN,SBCI,Brig. Lysias Augusto Rodrigues Airport,"Carolina, MA",-7.3204,-47.4587,America/Fortaleza
+CLV,SBCN,Caldas Novas Airport,"Caldas Novas, GO",-17.7253,-48.6075,America/Sao_Paulo
+CMC,SNWC,Camocim Airport,"Camocim, CE",-2.8962,-40.858,America/Fortaleza
+CMG,SBCR,Corumba International Airport,"Corumbá, MS",-19.0119,-57.6714,America/Campo_Grande
+CMP,SNKE,Santana do Araguaia Airport,"Santana do Araguaia, PA",-9.32,-50.3285,America/Belem
+CNF,SBCF,Confins,"Belo Horizonte, MG",-19.6244,-43.9719,America/Sao_Paulo
+CNV,SNED,Canavieiras Airport,"Canavieiras, BA",-15.667,-38.9547,America/Bahia
+CPQ,SDAM,Amarais Airport,"Campinas, SP",-22.8592,-47.1082,America/Sao_Paulo
+CPU,SNCU,Cururupu Airport,"Cururupu, MA",-1.8211,-44.8669,America/Fortaleza
+CPV,SBKG,Presidente Joao Suassuna Airport,"Campina Grande, PB",-7.2699,-35.8964,America/Fortaleza
+CQA,SWEK,Canarana Airport,"Canarana, MT",-13.5744,-52.2706,America/Cuiaba
+CQS,SWCQ,Costa Marques Airport,"Costa Marques, RO",-12.4211,-64.2516,America/Porto_Velho
+CRQ,SBCV,Caravelas Airport,"Caravelas, BA",-17.6523,-39.2531,America/Bahia
+CSS,SSCL,Cassilandia Airport,"Cassilandia, MS",-19.1464,-51.6853,America/Campo_Grande
+CSU,SSSC,Santa Cruz do Sul Airport,"Santa Cruz do Sul, RS",-29.6841,-52.4122,America/Sao_Paulo
+CTP,SNCP,Carutapera Airport,"Carutapera, MA",-1.2503,-46.0172,America/Fortaleza
+CTQ,SSVP,Santa Vitoria do Palmar Airport,"Santa Vitoria do Palmar, RS",-33.5022,-53.3442,America/Sao_Paulo
+CWB,SBCT,Afonso Pena,"Curitiba, PR",-25.5285,-49.1758,America/Sao_Paulo
+CXJ,SBCX,Campo dos Bugres Airport,"Caxias do Sul, RS",-29.1971,-51.1875,America/Sao_Paulo
+CZS,SBCZ,Cruzeiro do Sul Airport,"Cruzeiro do Sul, AC",-7.5999,-72.7695,America/Rio_Branco
+DIQ,SNDV,Divinopolis Airport,"Divinópolis, MG",-20.1807,-44.8709,America/Sao_Paulo
+DMT,SWDM,Diamantino Airport,"Diamantino, MT",-14.3769,-56.4004,America/Cuiaba
+DNO,SWDN,Dianopolis Airport,"Dianopolis, TO",-11.5954,-46.8467,America/Araguaina
+DOU,SSDO,Dourados Airport,"Dourados, MS",-22.2019,-54.9266,America/Campo_Grande
+DTI,SNDT,Diamantina Airport,"Diamantina, MG",-18.232,-43.6504,America/Sao_Paulo
+ERM,SSER,Erechim Airport,"Erechim, RS",-27.6619,-52.2683,America/Sao_Paulo
+ERN,SWEI,Eirunepe Airport,"Eirunepé, AM",-6.6395,-69.8798,America/Eirunepe
+ESI,SBEP,Espinosa Airport,"Espinosa, MG",-14.9337,-42.81,America/Sao_Paulo
+FBA,SWOB,Fonte Boa Airport,"Fonte Boa, AM",-2.5326,-66.0832,America/Manaus
+FBE,SSFB,Francisco Beltrao Airport,"Francisco Beltrao, PR",-26.0592,-53.0635,America/Sao_Paulo
+FEC,SNJD,Joao Durval Carneiro Airport,"Feira de Santana, BA",-12.2003,-38.9068,America/Bahia
+FEJ,SNOU,Feijó Airport,"Feijó, AC",-8.1408,-70.3472,America/Rio_Branco
+FEN,SBFN,Governador Carlos Wilson,"Fernando de Noronha, PE",-3.8549,-32.4233,America/Noronha
+FLB,SNQG,Cangapara Airport,"Floriano, PI",-6.8464,-43.0773,America/Fortaleza
+FLN,SBFL,Hercílio Luz,"Florianópolis, SC",-27.6703,-48.5525,America/Sao_Paulo
+FOR,SBFZ,Pinto Martins,"Fortaleza, CE",-3.7763,-38.5326,America/Fortaleza
+FRC,SIMK,Franca Airport,"Franca, SP",-20.5922,-47.3829,America/Sao_Paulo
+GDP,SNGD,Guadalupe Airport,"Guadalupe, PI",-6.7822,-43.5822,America/Fortaleza
+GEL,SBNM,Santo Angelo Airport,"Santo Ângelo, RS",-28.2817,-54.1691,America/Sao_Paulo
+GGB,SWHP,Fazenda Olhos D`agua Airport,"Água Boa, MT",-14.0194,-52.1522,America/Cuiaba
+GGF,SNYA,Almeirim Airport,"Almeirim, PA",-1.4919,-52.5783,America/Santarem
+GGH,SSCT,Cianorte Airport,"Cianorte, PR",-23.6915,-52.6419,America/Sao_Paulo
+GIG,SBGL,Galeão,"Rio de Janeiro, RJ",-22.81,-43.2506,America/Sao_Paulo
+GJM,SBGM,Guajara-Mirim Airport,"Guajara-Mirim, RO",-10.7864,-65.2848,America/Porto_Velho
+GMS,SNYW,Antonio Guerreiro Airport,"Guimaraes, MA",-2.1094,-44.6511,America/Fortaleza
+GNM,SNGI,Guanambi Airport,"Guanambi, BA",-14.2082,-42.7461,America/Bahia
+GPB,SBGU,Tancredo Thomas de Faria Airport,"Guarapuava, PR",-25.3875,-51.5202,America/Sao_Paulo
+GRP,SWGI,Gurupi Airport,"Gurupi, TO",-11.7396,-49.1322,America/Araguaina
+GRU,SBGR,Guarulhos,"São Paulo, SP",-23.4356,-46.4731,America/Sao_Paulo
+GUJ,SBGW,Guaratingueta Airport,"Guaratinguetá, SP",-22.7916,-45.2048,America/Sao_Paulo
+GUZ,SNGA,Guarapari Airport,"Guarapari, ES",-20.6465,-40.4919,America/Sao_Paulo
+GVR,SBGV,Governador Valadares Airport,"Governador Valadares, MG",-18.8952,-41.9822,America/Sao_Paulo
+GYN,SBGO,Santa Genoveva,"Goiânia, GO",-16.632,-49.2207,America/Sao_Paulo
+HRZ,SSHZ,Horizontina Airport,"Horizontina, RS",-27.6383,-54.3391,America/Sao_Paulo
+HUW,SWHT,Humaita Airport,"Humaitá, AM",-7.5321,-63.0721,America/Manaus
+IDO,SWIY,Santa Izabel do Morro Airport,"Cristalandia, TO",-11.5723,-50.6662,America/Araguaina
+IGU,SBFI,Cataratas,"Foz do Iguaçu, PR",-25.6003,-54.485,America/Sao_Paulo
+IJU,SSIJ,Ijui Airport,"Ijui, RS",-28.3687,-53.8466,America/Sao_Paulo
+IMP,SBIZ,Prefeito Renato Moreira Airport,"Imperatriz, MA",-5.5313,-47.46,America/Fortaleza
+IOS,SBIL,Bahia - Jorge Amado Airport,"Ilhéus, BA",-14.816,-39.0332,America/Bahia
+IPG,SWII,Ipiranga Airport,"Santo Antonio do Ica, AM",-2.9391,-69.694,America/Manaus
+IPN,SBIP,Usiminas Airport,"Ipatinga, MG",-19.4707,-42.4876,America/Sao_Paulo
+IPU,SNIU,Ipiau Airport,"Ipiaú, BA",-14.1733,-39.6842,America/Bahia
+IRE,SNIC,Irece Airport,"Irecê, BA",-11.3399,-41.847,America/Bahia
+IRZ,SWTP,Tapuruquara Airport,"Santa Isabel do Rio Negro, AM",-0.4169,-65.0339,America/Manaus
+ITA,SBIC,Itacoatiara Airport,"Itacoatiara, AM",-3.1273,-58.4812,America/Manaus
+ITB,SBIH,Itaituba Airport,"Itaituba, PA",-4.2423,-56.0007,America/Santarem
+ITE,SNZW,Itubera Airport,"Itubera, BA",-13.7322,-39.1417,America/Bahia
+ITI,SNYH,Agropecuaria Castanhais Airport,"Cumaru do Norte, PA",-8.7,-51.1742,America/Belem
+ITP,SDUN,Itaperuna Airport,"Itaperuna, RJ",-21.2193,-41.8759,America/Sao_Paulo
+ITQ,SSIQ,Itaqui Airport,"Itaqui, RS",-29.1731,-56.5367,America/Sao_Paulo
+IZA,SBZM,Zona da Mata Regional Airport,"Juiz de Fora, MG",-21.5131,-43.1731,America/Sao_Paulo
+JAW,SNAB,Araripina Airport,"Araripina, PE",-7.5868,-40.5355,America/Recife
+JCB,SSJA,Santa Terezinha Airport,"Joacaba, SC",-27.1714,-51.5533,America/Sao_Paulo
+JCM,SNJB,Jacobina Airport,"Jacobina, BA",-11.1632,-40.5531,America/Bahia
+JCR,SBEK,Jacareacanga Airport,"Jacareacanga, PA",-6.2332,-57.7769,America/Santarem
+JDF,SBJF,Francisco de Assis Airport,"Juiz de Fora, MG",-21.7915,-43.3868,America/Sao_Paulo
+JDO,SBJU,Orlando Bezerra de Menezes Airport,"Juazeiro do Norte, CE",-7.219,-39.2701,America/Fortaleza
+JDR,SNJR,Prefeito Octavio de Almeida Neves Airport,"Sao Joao Del Rei, MG",-21.085,-44.2247,America/Sao_Paulo
+JEQ,SNJK,Jequie Airport,"Jequié, BA",-13.8777,-40.0716,America/Bahia
+JHF,SBJH,São Paulo Catarina Executive Airport,"São Roque, SP",-23.4269,-47.1658,America/Sao_Paulo
+JIA,SWJN,Juina Airport,"Juína, MT",-11.4194,-58.7017,America/Cuiaba
+JJD,SBJE,Comandante Ariston Pessoa,"Jericoacoara, CE",-2.9067,-40.358,America/Fortaleza
+JJG,SBJA,Humberto Ghizzo Bortoluzzi Regional Airport,"Jaguaruna, SC",-28.6753,-49.0603,America/Sao_Paulo
+JLS,SDJL,Jales Airport,"Jales, SP",-20.293,-50.5464,America/Sao_Paulo
+JNA,SNJN,Januaria Airport,"Januaria, MG",-15.4738,-44.3855,America/Sao_Paulo
+JOI,SBJV,Lauro Carneiro de Loyola Airport,"Joinville, SC",-26.2245,-48.7974,America/Sao_Paulo
+JPA,SBJP,Presidente Castro Pinto,"João Pessoa, PB",-7.1458,-34.9486,America/Fortaleza
+JPR,SWJI,Ji-Parana Airport,"Ji-Paraná, RO",-10.8708,-61.8465,America/Porto_Velho
+JRN,SWJU,Juruena Airport,"Juruena, MT",-10.3058,-58.4894,America/Cuiaba
+JTC,SBAE,Bauru-Arealva Airport,"Bauru, SP",-22.1578,-49.0683,America/Sao_Paulo
+JTI,SWJW,Jatai Airport,"Jataí, GO",-17.8299,-51.773,America/Sao_Paulo
+JUA,SIZX,Juara Sul Airport,"Juara, MT",-11.2867,-57.5389,America/Cuiaba
+LAJ,SBLJ,Lages Airport,"Lages, SC",-27.7821,-50.2815,America/Sao_Paulo
+LAZ,SBLP,Bom Jesus da Lapa Airport,"Bom Jesus da Lapa, BA",-13.2621,-43.4081,America/Bahia
+LBR,SWLB,Labrea Airport,"Lábrea, AM",-7.279,-64.7695,America/Manaus
+LDB,SBLO,Governador Jose Richa Airport,"Londrina, PR",-23.3336,-51.1301,America/Sao_Paulo
+LEC,SBLE,Chapada Diamantina Airport,"Lençóis, BA",-12.4823,-41.277,America/Bahia
+LEP,SNDN,Leopoldina Airport,"Leopoldina, MG",-21.4661,-42.727,America/Sao_Paulo
+LIP,SBLN,Lins Airport,"Lins, SP",-21.664,-49.7305,America/Sao_Paulo
+LOI,SSLN,Helmuth Baungarten Airport,"Lontras, SC",-27.16,-49.5425,America/Sao_Paulo
+LVR,SILC,Municipal Bom Futuro Airport,"Lucas do Rio Verde, MT",-13.0379,-55.9502,America/Cuiaba
+MAB,SBMA,Maraba Airport,"Marabá, PA",-5.3686,-49.138,America/Belem
+MAO,SBEG,Eduardo Gomes,"Manaus, AM",-3.0386,-60.0497,America/Manaus
+MBK,SWXM,Regional Orlando Villas Boas Airport,"Matupa, MT",-10.1703,-54.9528,America/Cuiaba
+MBZ,SWMW,Maues Airport,"Maués, AM",-3.3722,-57.7248,America/Manaus
+MCP,SBMQ,Alberto Alcolumbre,"Macapá, AP",0.0507,-51.0722,America/Belem
+MCZ,SBMO,Zumbi dos Palmares,"Maceió, AL",-9.5108,-35.7917,America/Maceio
+MEA,SBME,Macae Airport,"Macaé, RJ",-22.343,-41.766,America/Sao_Paulo
+MEU,SBMD,Monte Dourado Airport,"Almeirim, PA",-0.8898,-52.6022,America/Santarem
+MGF,SBMG,Regional de Maringa - Silvio Nane Junior Airport,"Maringá, PR",-23.4794,-52.0122,America/Sao_Paulo
+MII,SBML,Marilia Airport,"Marília, SP",-22.1969,-49.9264,America/Sao_Paulo
+MNX,SBMY,Manicore Airport,"Manicoré, AM",-5.8114,-61.2783,America/Manaus
+MOC,SBMK,Mario Ribeiro Airport,"Montes Claros, MG",-16.7069,-43.8189,America/Sao_Paulo
+MQH,SBMC,Minacu Airport,"Minacu, GO",-13.5491,-48.1953,America/Sao_Paulo
+MTE,SNMA,Monte Alegre Airport,"Monte Alegre, PA",-1.9958,-54.0742,America/Santarem
+MTG,SWVB,Vila Bela da Santissima Trindade Airport,"Vila Bela da Santissima Trindade, MT",-15.0153,-59.9672,America/Cuiaba
+MVF,SBMS,Dix-Sept Rosado Airport,"Mossoró, RN",-5.2019,-37.3643,America/Fortaleza
+MVS,SNMU,Mucuri Airport,"Mucuri, BA",-18.0489,-39.8642,America/Bahia
+MXQ,SNCL,Lorenzo Airport,"Cairu, BA",-13.3894,-38.91,America/Bahia
+NAT,SBSG,Aluízio Alves,"Natal, RN",-5.7688,-35.3663,America/Fortaleza
+NNU,SNNU,Nanuque Airport,"Nanuque, MG",-17.8233,-40.3299,America/Sao_Paulo
+NOK,SWXV,Xavantina Airport,"Nova Xavantina, MT",-14.6983,-52.3464,America/Cuiaba
+NPR,SJNP,Novo Progresso Airport,"Novo Progresso, PA",-7.1258,-55.4008,America/Santarem
+NQL,SWNQ,Niquelandia Airport,"Niquelandia, GO",-14.4349,-48.4915,America/Sao_Paulo
+NSR,SWKQ,Serra da Capivara Airport,"São Raimundo Nonato, PI",-9.0828,-42.6444,America/Fortaleza
+NVP,SWNA,Novo Aripuana Airport,"Novo Aripuana, AM",-5.118,-60.3649,America/Manaus
+NVT,SBNF,Ministro Victor Konder,"Navegantes, SC",-26.88,-48.6514,America/Sao_Paulo
+OAL,SSKW,Cacoal Airport,"Cacoal, RO",-11.4955,-61.4508,America/Porto_Velho
+OBI,SNTI,Obidos Airport,"Obidos, PA",-1.8672,-55.5144,America/Santarem
+OIA,SDOW,Ourilandia do Norte Airport,"Ourilandia do Norte, PA",-6.7631,-51.0499,America/Belem
+OLC,SDCG,Senadora Eunice Micheles Airport,"Sao Paulo de Olivenca, AM",-3.4679,-68.9204,America/Manaus
+OPP,SNSM,Salinopolis Airport,"Salinopolis, PA",-0.6957,-47.3347,America/Belem
+OPS,SWSI,Presidente Joao Batista Figueiredo Airport,"Sinop, MT",-11.885,-55.5861,America/Cuiaba
+ORX,SNOX,Oriximina Airport,"Oriximiná, PA",-1.7141,-55.8362,America/Santarem
+OUS,SDOU,Ourinhos Airport,"Ourinhos, SP",-22.9665,-49.9133,America/Sao_Paulo
+OYK,SBOI,Oiapoque Airport,"Oiapoque, AP",3.8555,-51.7969,America/Belem
+PAV,SBUF,Paulo Afonso Airport,"Paulo Afonso, BA",-9.4009,-38.2506,America/Bahia
+PBA,SDLO,Fazenda Pontal Airport,"Cairu, BA",-13.5648,-38.94,America/Bahia
+PBB,SSPN,Paranaiba Airport,"Paranaiba, MS",-19.6512,-51.1994,America/Campo_Grande
+PBQ,SWPM,Pimenta Bueno Airport,"Pimenta Bueno, RO",-11.6416,-61.1791,America/Porto_Velho
+PBV,SWPG,Porto dos Gauchos Airport,"Porto dos Gauchos, MT",-11.5169,-57.3339,America/Cuiaba
+PBX,SWPQ,Fazenda Piraguassu Airport,"Porto Alegre do Norte, MT",-10.8611,-51.685,America/Cuiaba
+PCS,SNPC,Picos Airport,"Picos, PI",-7.0621,-41.5237,America/Fortaleza
+PDF,SNRD,Prado Airport,"Prado, BA",-17.2967,-39.2712,America/Bahia
+PET,SBPK,Pelotas Airport,"Pelotas, RS",-31.7184,-52.3277,America/Sao_Paulo
+PFB,SBPF,Lauro Kurtz Airport,"Passo Fundo, RS",-28.244,-52.3266,America/Sao_Paulo
+PGZ,SSZW,Ponta Grossa Airport,"Ponta Grossa, PR",-25.1847,-50.1441,America/Sao_Paulo
+PHB,SBPB,Prefeito Doutor Joao Silva Filho Airport,"Parnaíba, PI",-2.8937,-41.732,America/Fortaleza
+PHI,SNYE,Pinheiro Airport,"Pinheiro, MA",-2.4836,-45.0672,America/Fortaleza
+PIN,SWPI,Parintins Airport,"Parintins, AM",-2.673,-56.7772,America/Manaus
+PIV,SNPX,Pirapora Airport,"Pirapora, MG",-17.3169,-44.8603,America/Sao_Paulo
+PLL,SBMN,Ponta Pelada Airport,"Manaus, AM",-3.146,-59.9863,America/Manaus
+PLU,SBBH,Pampulha,"Belo Horizonte, MG",-19.8512,-43.9506,America/Sao_Paulo
+PMG,SBPP,Ponta Pora Airport,"Ponta Porã, MS",-22.5496,-55.7026,America/Campo_Grande
+PMW,SBPJ,Brigadeiro Lysias Rodrigues,"Palmas, TO",-10.2915,-48.357,America/Araguaina
+PNB,SBPN,Porto Nacional Airport,"Porto Nacional, TO",-10.7194,-48.3997,America/Araguaina
+PNG,SSPG,Paranagua Airport,"Paranaguá, PR",-25.5401,-48.5312,America/Sao_Paulo
+PNZ,SBPL,Senador Nilo Coelho Airport,"Petrolina, PE",-9.3624,-40.5691,America/Recife
+POA,SBPA,Salgado Filho,"Porto Alegre, RS",-29.9944,-51.1714,America/Sao_Paulo
+POJ,SNPD,Patos de Minas Airport,"Patos de Minas, MG",-18.6728,-46.4912,America/Sao_Paulo
+POO,SBPC,Pocos de Caldas Airport,"Poços de Caldas, MG",-21.843,-46.5679,America/Sao_Paulo
+PPB,SBDN,Presidente Prudente Airport,"Presidente Prudente, SP",-22.1751,-51.4246,America/Sao_Paulo
+PPY,SNZA,Pouso Alegre Airport,"Pouso Alegre, MG",-22.2892,-45.9191,America/Sao_Paulo
+PSW,SNOS,Municipal Jose Figueiredo Airport,"Passos, MG",-20.7322,-46.6618,America/Sao_Paulo
+PTO,SSPB,Pato Branco Airport,"Pato Branco, PR",-26.2178,-52.6943,America/Sao_Paulo
+PTQ,SNMZ,Porto de Moz Airport,"Porto de Moz, PA",-1.7414,-52.2361,America/Belem
+PVH,SBPV,Governador Jorge Teixeira,"Porto Velho, RO",-8.7093,-63.9023,America/Porto_Velho
+PVI,SSPI,Paranavai Airport,"Paranavaí, PR",-23.0899,-52.4885,America/Sao_Paulo
+QAC,SSQT,Castro Airport,"Castro, PR",-24.8075,-49.9603,America/Sao_Paulo
+QAK,SBBQ,Major Brigadeiro Doorgal Borges Airport,"Barbacena, MG",-21.2672,-43.7611,America/Sao_Paulo
+QBX,SNOB,Sobral Airport,"Sobral, CE",-3.6789,-40.3368,America/Fortaleza
+QCH,SNCX,Colatina Airport,"Colatina, ES",-19.487,-40.5794,America/Sao_Paulo
+QCJ,SDBK,Botucatu Airport,"Botucatu, SP",-22.9395,-48.468,America/Sao_Paulo
+QCP,SNKN,Currais Novos Airport,"Currais Novos, RN",-6.2808,-36.5403,America/Fortaleza
+QCR,SSKU,Curitibanos Airport,"Curitibanos, SC",-27.2825,-50.6114,America/Sao_Paulo
+QDB,SSKS,Cachoeira do Sul Airport,"Cachoeira do Sul, RS",-30.0019,-52.9408,America/Sao_Paulo
+QDC,SDDR,Dracena Airport,"Dracena, SP",-21.4605,-51.6069,America/Sao_Paulo
+QDF,SNKF,Conselheiro Lafaiete Airport,"Conselheiro Lafaiete, MG",-20.7386,-43.7974,America/Sao_Paulo
+QGA,SSGY,Guaira Airport,"Guaira, PR",-24.0811,-54.1917,America/Sao_Paulo
+QGB,SDYM,Limeira Airport,"Limeira, SP",-22.6039,-47.4119,America/Sao_Paulo
+QGC,SDLP,Lencois Paulista Airport,"Lencois Paulista, SP",-22.5784,-48.7746,America/Sao_Paulo
+QGF,SSNG,Montenegro Airport,"Montenegro, RS",-29.7194,-51.4894,America/Sao_Paulo
+QGP,SNGN,Garanhuns Airport,"Garanhuns, PE",-8.8343,-36.4716,America/Recife
+QGS,SDUO,Alagoinhas Airport,"Alagoinhas, BA",-12.1751,-38.3802,America/Bahia
+QHB,SDPW,Piracicaba Airport,"Piracicaba, SP",-22.7115,-47.6182,America/Sao_Paulo
+QHN,SWTY,Taguatinga Airport,"Taguatinga, TO",-12.4339,-46.4006,America/Araguaina
+QHP,SBTA,Base de Aviacao de Taubate Airport,"Taubate, SP",-23.0401,-45.516,America/Sao_Paulo
+QHV,SSNH,Novo Hamburgo Airport,"Novo Hamburgo, RS",-29.6961,-51.0817,America/Sao_Paulo
+QID,SNVI,Melio Viana Airport,"Tres Coracoes, MG",-21.7906,-45.2692,America/Sao_Paulo
+QIG,SNIG,Iguatu Airport,"Iguatu, CE",-6.3466,-39.2938,America/Fortaleza
+QIQ,SDRK,Rio Claro Airport,"Rio Claro, SP",-22.4311,-47.5642,America/Sao_Paulo
+QIT,SNIP,Itapetinga Airport,"Itapetinga, BA",-15.2445,-40.2772,America/Bahia
+QMF,SSMF,Mafra Airport,"Mafra, SC",-26.1589,-49.8322,America/Sao_Paulo
+QNS,SBCO,Canoas Airport,"Porto Alegre, RS",-29.9459,-51.1444,America/Sao_Paulo
+QNV,SDNY,Aeroclube Airport,"Nova Iguacu, RJ",-22.7453,-43.4603,America/Sao_Paulo
+QOA,SDKK,Mococa Airport,"Mococa, SP",-21.4878,-47.0344,America/Sao_Paulo
+QOJ,SSSB,Sao Borja Airport,"Sao Borja, RS",-28.6549,-56.0346,America/Sao_Paulo
+QPS,SBYS,Campo Fontenelle Airport,"Pirassununga, SP",-21.9846,-47.3348,America/Sao_Paulo
+QRZ,SDRS,Resende Airport,"Resende, RJ",-22.4785,-44.4803,America/Sao_Paulo
+QSC,SDSC,Sao Carlos Airport,"São Carlos, SP",-21.8754,-47.9037,America/Sao_Paulo
+QVB,SSUV,Uniao da Vitoria Airport,"União da Vitória, PR",-26.2334,-51.0678,America/Sao_Paulo
+QVP,SDRR,Avare-Arandu Airport,"Avare, SP",-23.0925,-48.9874,America/Sao_Paulo
+QXC,SNXS,Fazenda Sao Braz Airport,"Barra de Santo Antonio, AL",-9.3753,-35.5417,America/Maceio
+RAO,SBRP,Doutor Leite Lopes,"Ribeirão Preto, SP",-21.1364,-47.7767,America/Sao_Paulo
+RBB,SWBR,Borba Airport,"Borba, AM",-4.4063,-59.6024,America/Manaus
+RBR,SBRB,Plácido de Castro,"Rio Branco, AC",-9.8689,-67.8981,America/Rio_Branco
+RDC,SNDC,Redencao Airport,"Redenção, PA",-8.0333,-49.9799,America/Belem
+REC,SBRF,Guararapes,"Recife, PE",-8.1265,-34.9236,America/Recife
+RIA,SBSM,Santa Maria Airport,"Santa Maria, RS",-29.7114,-53.6882,America/Sao_Paulo
+RIG,SJRG,Rio Grande Airport,"Rio Grande, RS",-32.0817,-52.1633,America/Sao_Paulo
+ROO,SWRD,Rondonopolis Airport,"Rondonópolis, MT",-16.586,-54.7248,America/Cuiaba
+RVD,SWLC,General Leite de Castro Airport,"Rio Verde, GO",-17.8347,-50.9561,America/Sao_Paulo
+SBJ,SNMX,Sao Mateus Airport,"Sao Mateus, ES",-18.7213,-39.8337,America/Sao_Paulo
+SDU,SBRJ,Santos Dumont,"Rio de Janeiro, RJ",-22.9105,-43.1631,America/Sao_Paulo
+SFK,SNSW,Soure Airport,"Soure, PA",-0.6994,-48.521,America/Belem
+SJK,SBSJ,Professor Urbano Ernesto Stumpf Airport,"São José dos Campos, SP",-23.2292,-45.8615,America/Sao_Paulo
+SJL,SBUA,Sao Gabriel da Cachoeira Airport,"São Gabriel da Cachoeira, AM",-0.1484,-66.9855,America/Manaus
+SJP,SBSR,Sao Jose do Rio Preto Airport,"São José do Rio Preto, SP",-20.8166,-49.4065,America/Sao_Paulo
+SLZ,SBSL,Marechal Cunha Machado,"São Luís, MA",-2.5854,-44.2341,America/Fortaleza
+SNZ,SBSC,Santa Cruz Airport,"Rio de Janeiro, RJ",-22.9324,-43.7191,America/Sao_Paulo
+SOD,SDCO,Sorocaba Airport,"Sorocaba, SP",-23.478,-47.49,America/Sao_Paulo
+SQM,SWUA,Sao Miguel do Araguaia Airport,"Sao Miguel do Araguaia, GO",-13.3313,-50.1976,America/Sao_Paulo
+SQX,SSOE,Sao Miguel do Oeste Airport,"São Miguel do Oeste, SC",-26.7816,-53.5035,America/Sao_Paulo
+SQY,SSRU,Sao Lourenco do Sul Airport,"Sao Lourenco do Sul, RS",-31.3833,-52.0328,America/Sao_Paulo
+SRA,SSZR,Santa Rosa Airport,"Santa Rosa, RS",-27.9067,-54.5204,America/Sao_Paulo
+SSA,SBSV,Deputado Luís Eduardo Magalhães,"Salvador, BA",-12.9086,-38.3229,America/Bahia
+SSO,SNLO,Sao Lourenco Airport,"Sao Lourenco, MG",-22.0909,-45.0445,America/Sao_Paulo
+SSZ,SBST,Base Aerea de Santos Airport,"Guarujá, SP",-23.9281,-46.2997,America/Sao_Paulo
+STM,SBSN,Maestro Wilson Fonseca Airport,"Santarém, PA",-2.4247,-54.7858,America/Santarem
+STZ,SWST,Santa Terezinha Airport,"Santa Terezinha, MT",-10.4647,-50.5186,America/Cuiaba
+SXO,SWFX,Sao Felix do Araguaia Airport,"São Félix do Araguaia, MT",-11.6324,-50.6896,America/Cuiaba
+SXX,SNFX,Sao Felix do Xingu Airport,"São Félix do Xingu, PA",-6.6403,-51.99,America/Belem
+TBT,SBTT,Tabatinga Airport,"Tabatinga, AM",-4.2557,-69.9358,America/Manaus
+TEC,SBTL,Telemaco Borba Airport,"Telemaco Borba, PR",-24.3178,-50.6516,America/Sao_Paulo
+TFF,SBTF,Tefe Airport,"Tefé, AM",-3.3829,-64.7241,America/Manaus
+TFL,SNTO,Juscelino Kubitscheck Airport,"Teófilo Otoni, MG",-17.8923,-41.5136,America/Sao_Paulo
+TGQ,SWTS,Tangara da Serra Airport,"Tangará da Serra, MT",-14.662,-57.4435,America/Cuiaba
+THE,SBTE,Senador Petrônio Portella,"Teresina, PI",-5.0599,-42.8235,America/Fortaleza
+TJL,SBTG,Plinio Alarcom Airport,"Três Lagoas, MS",-20.7544,-51.6839,America/Campo_Grande
+TLZ,SWKT,Catalao Airport,"Catalão, GO",-18.2168,-47.8997,America/Sao_Paulo
+TMT,SBTB,Trombetas Airport,"Oriximiná, PA",-1.4896,-56.3968,America/Santarem
+TOW,SBTD,Toledo Airport,"Toledo, PR",-24.6863,-53.6975,America/Sao_Paulo
+TRQ,SBTK,Tarauaca Airport,"Tarauacá, AC",-8.1553,-70.7833,America/Rio_Branco
+TSQ,SSTE,Torres Airport,"Torres, RS",-29.4149,-49.81,America/Sao_Paulo
+TUR,SBTU,Tucurui Airport,"Tucuruí, PA",-3.786,-49.7203,America/Belem
+TXF,SNTF,Teixeira de Freitas Airport,"Teixeira de Freitas, BA",-17.5245,-39.6685,America/Bahia
+UBA,SBUR,Mario de Almeida Franco Airport,"Uberaba, MG",-19.7647,-47.9661,America/Sao_Paulo
+UBT,SDUB,Ubatuba Airport,"Ubatuba, SP",-23.4411,-45.0756,America/Sao_Paulo
+UDI,SBUL,Tenente-Coronel Aviador César Bombonato,"Uberlândia, MG",-18.8836,-48.2253,America/Sao_Paulo
+UMU,SSUM,Umuarama Airport,"Umuarama, PR",-23.7987,-53.3138,America/Sao_Paulo
+UNA,SBTC,Hotel Transamerica Airport,"Una, BA",-15.3552,-38.999,America/Bahia
+URG,SBUG,Rubem Berta Airport,"Uruguaiana, RS",-29.7822,-57.0382,America/Sao_Paulo
+VAG,SBVG,Major Brigadeiro Trompowsky Airport,"Varginha, MG",-21.5901,-45.4733,America/Sao_Paulo
+VAL,SNVB,Valenca Airport,"Valença, BA",-13.2965,-38.9924,America/Bahia
+VCP,SBKP,Viracopos,"Campinas, SP",-23.0074,-47.1345,America/Sao_Paulo
+VDC,SBVC,Glauber de Andrade Rocha Airport,"Vitória da Conquista, BA",-14.9078,-40.9147,America/Bahia
+VIA,SSVI,Videira Airport,"Videira, SC",-26.9997,-51.1419,America/Sao_Paulo
+VIX,SBVT,Eurico de Aguiar Salles,"Vitória, ES",-20.2581,-40.2864,America/Sao_Paulo
+VLP,SWVC,Vila Rica Airport,"Vila Rica, MT",-9.9794,-51.1422,America/Cuiaba
+VOT,SDVG,Votuporanga Airport,"Votuporanga, SP",-20.4632,-50.0045,America/Sao_Paulo
+XAP,SBCH,Chapeco Airport,"Chapecó, SC",-27.1342,-52.6566,America/Sao_Paulo

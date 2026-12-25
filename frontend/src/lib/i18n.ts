@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import type { Lang } from "./api";
+import type { Country } from "./country";
 
 const fr = {
   "nav.map": "Carte",
@@ -10,6 +11,9 @@ const fr = {
   "nav.dark": "Passer en mode sombre",
   "nav.light": "Passer en mode clair",
   "nav.github": "Code source sur GitHub",
+  "nav.country": "Pays",
+  "country.us": "États-Unis",
+  "country.br": "Brésil",
 
   "home.kicker": "Prédiction des retards de vols",
   "home.title": "Ce vol sera-t-il en retard\u00a0?",
@@ -96,8 +100,11 @@ const fr = {
   "model.imp.sub": "Part du gain apportée par chaque variable.",
   "model.causes.title": "Causes déclarées par les compagnies",
   "model.causes.sub": "Minutes de retard en {month}, par cause.",
+  "model.noCauses.title": "Ce que les données ne disent pas",
+  "model.noCauses.d":
+    "L'ANAC ne publie ni l'avion utilisé ni la cause des retards. Le modèle ne sait donc pas si un avion enchaîne plusieurs vols dans la journée, ce qu'il utilise pour les États-Unis.",
   "model.limits.title": "Limites",
-  "model.limits.1": "Vols intérieurs américains uniquement : la seule base publique qui donne l'heure réelle de chaque vol.",
+  "model.limits.1": "Vols intérieurs uniquement. Chaque pays a son propre modèle, entraîné sur ses propres vols.",
   "model.limits.2": "Pas de météo ni de retard du vol précédent : la prédiction vaut des semaines à l'avance, pas au dernier moment.",
   "model.limits.3": "Une AUC de {auc} classe bien les vols, mais ne dit jamais avec certitude lequel sera en retard.",
   "model.code": "Lire le code et la méthode",
@@ -121,6 +128,9 @@ const en: Record<Key, string> = {
   "nav.dark": "Switch to dark mode",
   "nav.light": "Switch to light mode",
   "nav.github": "Source code on GitHub",
+  "nav.country": "Country",
+  "country.us": "United States",
+  "country.br": "Brazil",
 
   "home.kicker": "Flight delay prediction",
   "home.title": "Will this flight be late?",
@@ -207,8 +217,11 @@ const en: Record<Key, string> = {
   "model.imp.sub": "Share of the gain brought by each feature.",
   "model.causes.title": "Causes reported by airlines",
   "model.causes.sub": "Minutes of delay in {month}, by cause.",
+  "model.noCauses.title": "What the data does not say",
+  "model.noCauses.d":
+    "ANAC publishes neither the aircraft used nor the cause of delays. So the model cannot tell whether a plane flies several legs that day, which it does use for the United States.",
   "model.limits.title": "Limits",
-  "model.limits.1": "U.S. domestic flights only: the only public dataset with the actual time of every flight.",
+  "model.limits.1": "Domestic flights only. Each country has its own model, trained on its own flights.",
   "model.limits.2": "No weather and no previous-leg delay: predictions hold weeks ahead, not at the last minute.",
   "model.limits.3": "An AUC of {auc} ranks flights well, but never says for sure which one will be late.",
   "model.code": "Read the code and the method",
@@ -249,12 +262,37 @@ const extra = {
   },
 };
 
+/** Textes propres à un pays ; tous les autres sont communs. */
+const byCountry: Record<Country, Record<Lang, Partial<Record<Key, string>>>> = {
+  us: { fr: {}, en: {} },
+  br: {
+    fr: {
+      "home.lede": "Un modèle entraîné sur deux ans de vols brésiliens estime le risque, des semaines avant le départ, et explique pourquoi.",
+      "map.label": "Carte des aéroports brésiliens colorés selon leur taux de retard",
+      "pred.note": "Le trafic à l'aéroport prend sa valeur habituelle pour ce jour et cette heure. Les heures sont locales.",
+      "model.step1.d": "25 mois de vols publiés par l'ANAC, l'aviation civile brésilienne : environ 1,6 million de lignes.",
+      "model.step2.d": "Seulement ce qui est connu à l'avance : horaires, aéroports, trafic prévu, jours fériés brésiliens.",
+      "model.step3.d": "Arbres de décision boostés, découpage dans le temps : entraînement, six mois de réglage, mois de test.",
+      "model.credit": "Données : ANAC, Voo Regular Ativo (aviation civile brésilienne). Aéroports : airportsdata. Carte : Natural Earth.",
+    },
+    en: {
+      "home.lede": "A model trained on two years of Brazilian flights estimates the risk weeks before departure, and explains why.",
+      "map.label": "Map of Brazilian airports colored by delay rate",
+      "pred.note": "Airport traffic uses its usual value for this day and time. Times are local.",
+      "model.step1.d": "25 months of flights published by ANAC, Brazil's civil aviation agency: about 1.6 million rows.",
+      "model.step2.d": "Only what is known in advance: schedules, airports, planned traffic, Brazilian public holidays.",
+      "model.step3.d": "Gradient-boosted trees with a time-based split: training, six tuning months, test month.",
+      "model.credit": "Data: ANAC, Voo Regular Ativo (Brazilian civil aviation agency). Airports: airportsdata. Map: Natural Earth.",
+    },
+  },
+};
+
 const dicts: Record<Lang, Record<Key, string>> = { fr, en };
 
 export type Vars = Record<string, string | number>;
 
-export function translate(lang: Lang, key: Key, vars?: Vars): string {
-  let s = dicts[lang][key] ?? fr[key];
+export function translate(lang: Lang, key: Key, vars?: Vars, country: Country = "us"): string {
+  let s = byCountry[country][lang][key] ?? dicts[lang][key] ?? fr[key];
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
   if (lang === "fr") s = s.replace(/\bde (?=avril|août|octobre)/g, "d'"); // « vols d'octobre »
   return s;
@@ -263,6 +301,8 @@ export function translate(lang: Lang, key: Key, vars?: Vars): string {
 export interface I18n {
   lang: Lang;
   setLang: (l: Lang) => void;
+  /** Pays affiché, lu dans l'adresse */
+  country: Country;
   t: (key: Key, vars?: Vars) => string;
   feature: (name: string) => string;
   cause: (name: string) => string;
@@ -271,11 +311,12 @@ export interface I18n {
 export const I18nCtx = createContext<I18n | null>(null);
 export const LANG_STORAGE = "ponctuel-lang";
 
-export function makeI18n(lang: Lang, setLang: (l: Lang) => void): I18n {
+export function makeI18n(lang: Lang, setLang: (l: Lang) => void, country: Country): I18n {
   return {
     lang,
     setLang,
-    t: (key, vars) => translate(lang, key, vars),
+    country,
+    t: (key, vars) => translate(lang, key, vars, country),
     feature: (name) => (extra[lang].features as Record<string, string>)[name] ?? name,
     cause: (name) => extra[lang].causes[name] ?? name,
   };

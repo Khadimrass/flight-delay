@@ -7,14 +7,15 @@ import { useMapScene } from "../lib/mapScene";
 import { ErrorBox, Loading, Panel } from "../components/Panel";
 import { defaultSearch, searchToUrl } from "../lib/search";
 import { ApiError, api } from "../lib/api";
+import { inCountry } from "../lib/country";
 import { hourLabel, monthName, num, pct } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { riskColor } from "../lib/risk";
 
 export function AirportPage() {
   const { code = "" } = useParams();
-  const { t, lang } = useI18n();
-  const q = useQuery({ queryKey: ["airport", code.toUpperCase()], queryFn: () => api.airport(code), retry: false });
+  const { t, lang, country } = useI18n();
+  const q = useQuery({ queryKey: ["airport", country, code.toUpperCase()], queryFn: () => api.airport(country, code), retry: false });
   const a = q.data;
   useMapScene(
     {
@@ -27,7 +28,7 @@ export function AirportPage() {
   );
 
   const back = (
-    <Link to="/" className="inline-flex min-h-9 items-center gap-2 self-start text-sm font-bold text-accent no-underline">
+    <Link to={inCountry(country, "/")} className="inline-flex min-h-9 items-center gap-2 self-start text-sm font-bold text-accent no-underline">
       <Icon name="back" size={16} /> {t("airport.back")}
     </Link>
   );
@@ -43,7 +44,7 @@ export function AirportPage() {
     );
   }
 
-  const hours = a.by_hour.filter((h) => h.flights >= 100 && h.hour >= 5);
+  const hours = a.by_hour.filter((h) => h.flights >= (country === "us" ? 100 : 40) && h.hour >= 5);
   const worst = hours.reduce((x, y) => (y.late > x.late ? y : x), hours[0]);
   const best = hours.reduce((x, y) => (y.late < x.late ? y : x), hours[0]);
   const [city, state] = a.city.split(", ");
@@ -83,7 +84,7 @@ export function AirportPage() {
           {a.destinations.slice(0, 6).map((d) => (
             <li key={d.code}>
               <MorphLink
-                to={searchToUrl({ ...defaultSearch(), from: a.code, to: d.code })}
+                to={searchToUrl(country, { ...defaultSearch(country), from: a.code, to: d.code })}
                 grow="li"
                 into=".vol"
                 className="grid grid-cols-[52px_minmax(0,1fr)_64px] items-center gap-3 border-t border-line py-2 text-ink no-underline hover:bg-paper"
@@ -102,7 +103,7 @@ export function AirportPage() {
         </ul>
       </div>
       <Link
-        to={searchToUrl({ ...defaultSearch(), from: a.code, to: a.destinations[0]?.code ?? "LGA" })}
+        to={searchToUrl(country, { ...defaultSearch(country), from: a.code, to: a.destinations[0]?.code ?? defaultSearch(country).to })}
         className="flex min-h-[52px] items-center justify-center gap-3 rounded-2xl bg-ink text-base font-bold text-paper no-underline"
       >
         {t("airport.predict", { code: a.code })} <Icon name="arrow" size={18} />

@@ -1,18 +1,30 @@
-import { geoAlbersUsa, geoPath, type GeoPermissibleObjects } from "d3-geo";
+import { geoAlbersUsa, geoMercator, geoPath, type GeoPermissibleObjects } from "d3-geo";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
+import brTopo from "../assets/br-states.json";
 import usTopo from "../assets/us-states.json";
 import type { MapAirport } from "../lib/api";
+import { inCountry, type Country } from "../lib/country";
 import { cityOnly, monthName, num, pct } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { riskColor } from "../lib/risk";
+import { placeLabels, spread } from "../lib/spread";
 
-const topo = usTopo as unknown as Topology<{ nation: GeometryCollection; states: GeometryCollection }>;
-const nation = feature(topo, topo.objects.nation) as GeoPermissibleObjects;
-const states = mesh(topo, topo.objects.states, (a, b) => a !== b) as GeoPermissibleObjects;
+function shapes(json: unknown) {
+  const topo = json as Topology<{ nation: GeometryCollection; states: GeometryCollection }>;
+  return {
+    nation: feature(topo, topo.objects.nation) as GeoPermissibleObjects,
+    states: mesh(topo, topo.objects.states, (a, b) => a !== b) as GeoPermissibleObjects,
+  };
+}
+
+const MAPS = {
+  us: { ...shapes(usTopo), projection: geoAlbersUsa },
+  br: { ...shapes(brTopo), projection: geoMercator },
+};
 
 export interface MapLine {
   o: string;
@@ -33,6 +45,7 @@ export interface MapScene {
 }
 
 interface Props {
+  country: Country;
   airports: MapAirport[];
   scene: MapScene;
   month: string;
@@ -54,8 +67,8 @@ function arc([x1, y1]: [number, number], [x2, y2]: [number, number], bend = 0.18
   return { d: `M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}`, mid: [(x1 + 2 * cx + x2) / 4, (y1 + 2 * cy + y2) / 4] as [number, number] };
 }
 
-/** Carte des États-Unis : aéroports colorés selon leur taux de retard, routes en arcs. */
-export function UsMap({ airports, scene, month, padding }: Props) {
+/** Carte d'un pays : aéroports colorés selon leur taux de retard, routes en arcs. */
+export function CountryMap({ country, airports, scene, month, padding }: Props) {
   const { t, lang } = useI18n();
   const reduce = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
@@ -70,24 +83,30 @@ export function UsMap({ airports, scene, month, padding }: Props) {
     return () => ro.disconnect();
   }, []);
 
+  const { nation, states, projection } = MAPS[country];
+  const scale = Math.min(1, Math.max(0.55, size.w / 1300));
+  const radius = useMemo(() => {
+    const maxFlights = airports[0]?.flights ?? 1;
+    const all = new Map(airports.map((a) => [a.code, (3 + 13 * Math.sqrt(a.flights / maxFlights)) * scale]));
+    return (code: string) => all.get(code) ?? 0;
+  }, [airports, scale]);
   const { path, points } = useMemo(() => {
     const { w, h } = size;
     const extent: [[number, number], [number, number]] = [
       [padding.left, padding.top],
       [Math.max(padding.left + 50, w - padding.right), Math.max(padding.top + 50, h - padding.bottom)],
     ];
-    const proj = geoAlbersUsa().fitExtent(extent, nation);
+    const proj = projection().fitExtent(extent, nation);
     const pts = new Map<string, [number, number]>();
     for (const a of airports) {
       const p = proj([a.lon, a.lat]);
       if (p) pts.set(a.code, [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]);
     }
-    return { path: geoPath(proj), points: pts };
-  }, [size, airports, padding.left, padding.top, padding.right, padding.bottom]);
+    return { path: geoPath(proj), points: country === "br" ? spread(pts, radius) : pts };
+  }, [size, airports, country, radius, nation, projection, padding.left, padding.top, padding.right, padding.bottom]);
 
-  const maxFlights = airports[0]?.flights ?? 1;
-  const scale = Math.min(1, Math.max(0.55, size.w / 1300));
   const focusable = new Set(airports.slice(0, 40).map((a) => a.code));
+  const labels = placeLabels(scene.labels ?? [], points, radius, [scene.focus ?? "", scene.plane?.o ?? "", scene.plane?.d ?? ""]);
   const hovered = hover ? airports.find((a) => a.code === hover) : undefined;
   const hp = hover ? points.get(hover) : undefined;
   const planeArc = scene.plane && points.get(scene.plane.o) && points.get(scene.plane.d) ? arc(points.get(scene.plane.o)!, points.get(scene.plane.d)!) : null;
@@ -121,13 +140,12 @@ export function UsMap({ airports, scene, month, padding }: Props) {
           {[...airports].reverse().map((a) => {
             const p = points.get(a.code);
             if (!p) return null;
-            const r = (3 + 13 * Math.sqrt(a.flights / maxFlights)) * scale;
             const faded = scene.dim && a.code !== scene.focus && !scene.labels?.includes(a.code);
             const circle = (
               <circle
                 cx={p[0]}
                 cy={p[1]}
-                r={r}
+                r={radius(a.code)}
                 fill={riskColor(a.late)}
                 fillOpacity={faded ? 0.3 : 0.92}
                 stroke="var(--card)"
@@ -140,7 +158,7 @@ export function UsMap({ airports, scene, month, padding }: Props) {
             return focusable.has(a.code) ? (
               <Link
                 key={a.code}
-                to={`/aeroport/${a.code}`}
+                to={inCountry(country, `/aeroport/${a.code}`)}
                 aria-label={`${a.code}, ${a.city} : ${pct(a.late, lang)}`}
                 onFocus={() => setHover(a.code)}
                 onBlur={() => setHover(null)}
@@ -148,31 +166,28 @@ export function UsMap({ airports, scene, month, padding }: Props) {
                 {circle}
               </Link>
             ) : (
-              <Link key={a.code} to={`/aeroport/${a.code}`} tabIndex={-1} aria-hidden="true">
+              <Link key={a.code} to={inCountry(country, `/aeroport/${a.code}`)} tabIndex={-1} aria-hidden="true">
                 {circle}
               </Link>
             );
           })}
 
-          {(scene.labels ?? []).map((code) => {
-            const p = points.get(code);
-            return p ? (
-              <text
-                key={code}
-                x={p[0] + 12}
-                y={p[1] + 4}
-                fontSize={13}
-                fontWeight={700}
-                fill="var(--ink)"
-                stroke="var(--paper)"
-                strokeWidth={3}
-                paintOrder="stroke"
-                className="pointer-events-none font-sans"
-              >
-                {code}
-              </text>
-            ) : null;
-          })}
+          {labels.map(({ code, x, y }) => (
+            <text
+              key={code}
+              x={x}
+              y={y}
+              fontSize={13}
+              fontWeight={700}
+              fill="var(--ink)"
+              stroke="var(--paper)"
+              strokeWidth={3}
+              paintOrder="stroke"
+              className="pointer-events-none font-sans"
+            >
+              {code}
+            </text>
+          ))}
 
           {scene.focus && points.get(scene.focus) && (
             <g className="pointer-events-none" stroke="var(--ink)" fill="none">

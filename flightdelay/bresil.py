@@ -1,10 +1,11 @@
-"""Essai Brésil : même modèle que les États-Unis, entraîné sur les données officielles de l'ANAC.
+"""Brésil : même modèle que les États-Unis, entraîné sur les données officielles de l'ANAC.
 
-    python -m flightdelay.bresil --months 25 --raw data/bresil --out essai-bresil
+    python -m flightdelay.bresil --out artifacts-br      # entraîne le modèle du site
+    python -m flightdelay.bresil --compare 6             # compare les façons de calibrer sur 6 mois de test
 
 L'ANAC (aviation civile brésilienne) publie chaque mois le « Voo Regular Ativo » (VRA) : une ligne par vol avec
 l'heure prévue et l'heure réelle. Différence avec BTS : pas d'immatriculation, donc pas de « journée de l'avion »,
-et pas de causes de retard. Cet essai ne publie rien : il écrit seulement des scores.
+et pas de causes de retard. Toutes les heures du fichier sont à l'heure de Brasília : on les remet à l'heure locale.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import os
 import re
 import shutil
 import time
@@ -136,10 +138,18 @@ def parse_dates(values: pd.Series) -> pd.Series:
 
 
 def airports() -> pd.DataFrame:
-    import airportsdata
+    """Aéroports brésiliens par code OACI (celui de l'ANAC), avec le code IATA que tout le monde connaît (GRU, CGH…)."""
+    return pd.read_csv(Path(__file__).with_name("airports_br.csv")).set_index("icao")
 
-    rows = [(c, a["city"] or a["name"], a["lat"], a["lon"]) for c, a in airportsdata.load("ICAO").items()]
-    return pd.DataFrame(rows, columns=["code", "city", "lat", "lon"]).set_index("code")
+
+def to_local(times: pd.Series, zones: pd.Series) -> pd.Series:
+    """Heure de Brasília -> heure locale de l'aéroport."""
+    out = times.copy()
+    aware = times.dt.tz_localize("Etc/GMT+3")  # Brasília = UTC-3 toute l'année depuis 2019
+    for zone in zones.unique():
+        here = zones == zone
+        out[here] = aware[here].dt.tz_convert(zone).dt.tz_localize(None)
+    return out
 
 
 def miles(lat1, lon1, lat2, lon2) -> np.ndarray:
@@ -148,8 +158,8 @@ def miles(lat1, lon1, lat2, lon2) -> np.ndarray:
     return 3958.8 * 2 * np.arcsin(np.sqrt(h))
 
 
-def clean_vra(raw: pd.DataFrame, places: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
-    """Mêmes colonnes que `data.clean`, et le compte de ce qui a été écarté à chaque étape."""
+def clean_vra(raw: pd.DataFrame, places: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int], pd.Series]:
+    """Mêmes colonnes que `data.clean`, le compte de ce qui a été écarté à chaque étape, et les aéroports inconnus."""
     count = {"lignes": len(raw)}
     df = raw.drop_duplicates().copy()
     count["doublons"] = len(raw) - len(df)
@@ -165,6 +175,8 @@ def clean_vra(raw: pd.DataFrame, places: pd.DataFrame) -> tuple[pd.DataFrame, di
     for col in ("dep_plan", "dep_real", "arr_plan", "arr_real"):
         df[col] = parse_dates(df[col])
     keep(df["dep_plan"].notna() & df["arr_plan"].notna(), "horaire prévu absent")
+    ends = pd.concat([df["origin"], df["dest"]])
+    unknown = ends[~ends.isin(places.index)].value_counts()
     keep(df["origin"].isin(places.index) & df["dest"].isin(places.index), "aéroport inconnu")
 
     status = df["status"].map(plain, na_action="ignore")
@@ -179,13 +191,16 @@ def clean_vra(raw: pd.DataFrame, places: pd.DataFrame) -> tuple[pd.DataFrame, di
     keep(df["cancelled"] | df["arr_delay"].between(-180, 1440), "retard impossible (erreur de saisie)")
 
     df["late"] = np.where(df["cancelled"], np.nan, (df["arr_delay"] >= DELAY_THRESHOLD).astype(float))
+    o, d = places.loc[df["origin"]], places.loc[df["dest"]]
+    df["dep_plan"] = to_local(df["dep_plan"], pd.Series(o["tz"].to_numpy(), index=df.index))
+    df["arr_plan"] = to_local(df["arr_plan"], pd.Series(d["tz"].to_numpy(), index=df.index))
     df["flight_date"] = df["dep_plan"].dt.normalize()
     for side in ("dep", "arr"):
         t = df[f"{side}_plan"].dt
         df[f"{side}_min"] = (t.hour * 60 + t.minute).astype("Int16")
-    for side in ("origin", "dest"):
-        df[f"{side}_city"] = places["city"].reindex(df[side]).to_numpy()
-    o, d = places.reindex(df["origin"]), places.reindex(df["dest"])
+    for side, where in (("origin", o), ("dest", d)):
+        df[f"{side}_city"] = where["city"].to_numpy()
+        df[side] = where["code"].to_numpy()
     df["distance"] = miles(o["lat"], o["lon"], d["lat"], d["lon"])
     df["flight_number"] = pd.to_numeric(df["flight_number"].str.extract(r"(\d+)")[0], errors="coerce").astype("Int32")
     df["tail"] = pd.Series(pd.NA, index=df.index, dtype="string")
@@ -197,100 +212,127 @@ def clean_vra(raw: pd.DataFrame, places: pd.DataFrame) -> tuple[pd.DataFrame, di
         df[col] = df[col].astype("float32")
     count["gardés"] = len(df)
     drop = ["di", "line", "status", "dep_plan", "dep_real", "arr_plan", "arr_real"]
-    return df.drop(columns=drop).reset_index(drop=True), count
+    return df.drop(columns=drop).reset_index(drop=True), count, unknown
 
 
-# --- Contrôles et essai ---------------------------------------------------------------------------------------
+# --- Entraînement ---------------------------------------------------------------------------------------------
+
+# Le niveau général des retards change beaucoup d'un mois à l'autre : on règle les probabilités sur plusieurs mois,
+# puis on réentraîne avec ces mois-là pour ne rien perdre de récent.
+SETTINGS = {"valid_months": 6, "refit": True}
+OPTIONS = {
+    "1 mois": {"valid_months": 1},
+    "3 mois": {"valid_months": 3, "refit": True},
+    "6 mois": {"valid_months": 6, "refit": True},
+    "12 mois": {"valid_months": 12, "refit": True},
+}
 
 
-def quality(df: pd.DataFrame) -> dict:
-    """Ce qui pourrait rendre un bon score trompeur."""
-    flown = df[~df["cancelled"]]
-    by = flown.groupby("carrier").agg(
-        vols=("late", "size"),
-        retard=("late", "mean"),
-        exactement_a_l_heure=("arr_delay", lambda s: float((s == 0).mean())),
-    )
-    # Heures toutes en heure de Brasília ou locales ? Manaus (UTC-4) le montre : à l'heure locale, la durée
-    # apparente diffère d'environ deux heures entre l'aller et le retour.
-    route = df.groupby(["origin", "dest"])["crs_elapsed"].median()
-    clock = {
-        f"{a}-{b}": [float(route.get((a, b), np.nan)), float(route.get((b, a), np.nan))]
-        for a, b in (("SBGR", "SBEG"), ("SBBR", "SBEG"), ("SBGR", "SBCY"), ("SBGR", "SBRB"))
-    }
-    return {
-        "vols": len(df),
-        "annulés": round(float(df["cancelled"].mean()), 4),
-        "retard": round(float(flown["late"].mean()), 4),
-        "retard_par_mois": flown.groupby(flown["flight_date"].dt.strftime("%Y-%m"))["late"].mean().round(4).to_dict(),
-        "compagnies": by[by["vols"] >= 1000].round(4).reset_index().to_dict("records"),
-        "durée_prévue_aller_retour": clock,
-    }
-
-
-def run(files: list[Path], out: Path, tests: int) -> dict:
-    import holidays
-
-    places = airports()
-    clean_dir = out / "clean"
-    shutil.rmtree(clean_dir, ignore_errors=True)
-    clean_dir.mkdir(parents=True)
-    parts, dropped = [], {}
+def prepare(files: list[Path], folder: Path) -> tuple[list[str], dict]:
+    """Un fichier parquet propre par mois de départ, et ce qu'il faut savoir sur la qualité des données."""
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    places, parts, dropped, strangers = airports(), [], {}, []
     for f in files:
-        df, count = clean_vra(read_vra(f.read_bytes()), places)
+        df, count, unknown = clean_vra(read_vra(f.read_bytes()), places)
         for k, v in count.items():
             dropped[k] = dropped.get(k, 0) + v
         parts.append(df)
+        strangers.append(unknown)
     data = pd.concat(parts, ignore_index=True)
     # Un vol du 1er du mois peut se trouver dans le fichier voisin : on range par date de départ prévue.
     key = data["flight_date"].dt.strftime("%Y-%m")
-    wanted = {f.stem[4:].replace("_", "-") for f in files}
-    data = data[key.isin(wanted)].reset_index(drop=True)
-    key = data["flight_date"].dt.strftime("%Y-%m")
-    months = sorted(wanted)
-    years = range(int(months[0][:4]) - 1, int(months[-1][:4]) + 2)
-    days = pd.DatetimeIndex(pd.to_datetime(sorted(holidays.country_holidays("BR", years=years))))
+    months = sorted({f.stem[4:].replace("_", "-") for f in files})
+    for m in months:
+        data[key == m].to_parquet(folder / f"{m}.parquet", index=False)
+    flown = data[~data["cancelled"]]
+    names = pd.concat(strangers).groupby(level=0).sum().sort_values(ascending=False).head(15)
+    return months, {
+        "nettoyage": dropped,
+        "aéroports inconnus": {str(k): int(v) for k, v in names.items()},
+        "annulés": round(float(data["cancelled"].mean()), 4),
+        "retard par mois": flown.groupby(flown["flight_date"].dt.strftime("%Y-%m"))["late"].mean().round(4).to_dict(),
+        "compagnies": {str(k): int(v) for k, v in data["carrier"].value_counts().items()},
+    }
 
-    results = []
+
+def holiday_calendar(months: list[str]) -> pd.DatetimeIndex:
+    """Jours fériés nationaux, y compris ceux des deux années à venir (pour prédire de futurs vols)."""
+    import holidays
+
+    years = range(int(months[0][:4]) - 1, int(months[-1][:4]) + 3)
+    return pd.DatetimeIndex(pd.to_datetime(sorted(holidays.country_holidays("BR", years=years))))
+
+
+def announced(metrics: dict) -> float:
+    """Risque moyen annoncé sur le mois de test : à comparer au taux de retard réel."""
+    rows = metrics["reliability"]
+    return sum(r["predicted"] * r["n"] for r in rows) / sum(r["n"] for r in rows)
+
+
+def compare(folder: Path, out: Path, months: list[str], tests: int) -> list[dict]:
+    """Chaque façon de calibrer, sur les mêmes mois de test."""
+    days, rows = holiday_calendar(months), []
     for back in range(tests):
         kept = months[: len(months) - back]
-        shutil.rmtree(clean_dir)
-        clean_dir.mkdir()
+        part = out / "partie"
+        shutil.rmtree(part, ignore_errors=True)
+        part.mkdir(parents=True)
         for m in kept:
-            data[key == m].to_parquet(clean_dir / f"{m}.parquet", index=False)
-        art = out / f"modele-{kept[-1]}"
-        metrics = train(clean_dir, art, holidays=days)
-        metrics["importance"] = json.loads((art / "stats.json").read_text())["importance"]
-        results.append(metrics)
-        print(kept[-1], metrics["model"], metrics["baseline_carrier_hour"], flush=True)
-    report = {"nettoyage": dropped, "qualité": quality(data), "essais": results}
-    (out / "rapport.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
-    (out / "rapport.md").write_text(to_markdown(report))
-    return report
-
-
-def to_markdown(r: dict) -> str:
-    lines = ["## Essai Brésil (ANAC)", "", "| Mois de test | Vols | Retards | AUC modèle | AUC règle simple |"]
-    lines += ["|---|---|---|---|---|"]
-    for m in r["essais"]:
-        lines.append(
-            f"| {m['months']['test']} | {m['rows']['test']} | {m['base_rate_test']:.1%} "
-            f"| {m['model']['roc_auc']} | {m['baseline_carrier_hour']['roc_auc']} |"
-        )
-    lines += ["", "```json", json.dumps(r, ensure_ascii=False, indent=1), "```"]
-    return "\n".join(lines) + "\n"
+            shutil.copy(folder / f"{m}.parquet", part)
+        for name, options in OPTIONS.items():
+            if len(kept) < options["valid_months"] + 2:
+                continue
+            m = train(part, out / "essai", country="br", holidays=days, **options)
+            rows.append(
+                {
+                    "test": kept[-1],
+                    "réglage": name,
+                    "auc": m["model"]["roc_auc"],
+                    "auc_règle": m["baseline_carrier_hour"]["roc_auc"],
+                    "brier": m["model"]["brier"],
+                    "annoncé": round(announced(m), 4),
+                    "réel": m["base_rate_test"],
+                    "top10": m["top10_late_rate"],
+                }
+            )
+            print(rows[-1], flush=True)
+    return rows
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--months", type=int, default=25)
-    ap.add_argument("--tests", type=int, default=3, help="nombre de mois de test, du plus récent au plus ancien")
     ap.add_argument("--raw", type=Path, default=Path("data/bresil"))
-    ap.add_argument("--out", type=Path, default=Path("essai-bresil"))
+    ap.add_argument("--clean", type=Path, default=Path("data/bresil-clean"))
+    ap.add_argument("--out", type=Path, default=Path("artifacts-br"))
+    ap.add_argument(
+        "--since", default="", help="AAAA-MM du modèle publié : ne rien faire si l'ANAC n'a pas de mois plus récent"
+    )
+    ap.add_argument("--compare", type=int, default=0, help="nombre de mois de test pour comparer les calibrations")
     args = ap.parse_args(argv)
-    # Mois de plus que nécessaire : chaque test garde ainsi deux ans d'historique
-    report = run(download(args.raw, args.months + args.tests - 1), args.out, args.tests)
-    print(json.dumps(report, ensure_ascii=False, indent=1))
+    # Mois de plus que nécessaire : chaque mois de test garde ainsi deux ans d'historique
+    files = download(args.raw, args.months + max(0, args.compare - 1))
+    new = files[-1].stem[4:].replace("_", "-") > args.since
+    if output := os.environ.get("GITHUB_OUTPUT"):
+        with open(output, "a") as fh:
+            fh.write(f"new={str(new).lower()}\n")
+    if not new:
+        print(f"Rien de nouveau depuis {args.since}")
+        return 0
+    months, about = prepare(files, args.clean)
+    print(json.dumps(about, ensure_ascii=False, indent=1), flush=True)
+    if args.compare:
+        rows = compare(args.clean, args.out / "comparaison", months, args.compare)
+        table = pd.DataFrame(rows)
+        table["écart"] = (table["annoncé"] - table["réel"]).abs()
+        print(table.to_string(index=False))
+        print(table.groupby("réglage")[["auc", "auc_règle", "brier", "écart"]].mean().round(4).to_string())
+        shutil.rmtree(args.out / "comparaison")
+    for old in months[: -args.months]:
+        (args.clean / f"{old}.parquet").unlink()
+    m = train(args.clean, args.out, country="br", holidays=holiday_calendar(months), **SETTINGS)
+    print(json.dumps({k: m[k] for k in ("months", "rows", "base_rate_test", "model", "top10_late_rate")}, indent=1))
     return 0
 
 

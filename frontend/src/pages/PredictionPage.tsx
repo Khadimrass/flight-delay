@@ -19,7 +19,7 @@ const LEVEL_STYLE = {
 } as const;
 
 export function PredictionPage() {
-  const { t, lang } = useI18n();
+  const { t, lang, country } = useI18n();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [editing, setEditing] = useState(false);
@@ -29,8 +29,8 @@ export function PredictionPage() {
       : null;
 
   const q = useQuery({
-    queryKey: ["predict", search, lang],
-    queryFn: () => api.predict({ origin: search!.from, dest: search!.to, date: search!.date, dep_time: search!.time, carrier: search!.carrier, lang }),
+    queryKey: ["predict", country, search, lang],
+    queryFn: () => api.predict({ origin: search!.from, dest: search!.to, date: search!.date, dep_time: search!.time, carrier: search!.carrier, lang, country }),
     enabled: search !== null,
     placeholderData: keepPreviousData,
     retry: false,
@@ -90,7 +90,7 @@ export function PredictionPage() {
   const level = riskLevel(p.risk, p.base_rate);
   const hour = Number(search.time.slice(0, 2));
   const best = p.by_hour.reduce((a, b) => (b.risk < a.risk ? b : a), p.by_hour[0]);
-  const pickHour = (h: number) => navigate(searchToUrl({ ...search, time: `${String(h).padStart(2, "0")}:00` }), { replace: true });
+  const pickHour = (h: number) => navigate(searchToUrl(country, { ...search, time: `${String(h).padStart(2, "0")}:00` }), { replace: true });
   const [before, after] = t("pred.ratio", { strong: "\u0000", base: pct(p.base_rate, lang, 1) }).split("\u0000");
 
   const hoursCard = (

@@ -14,8 +14,8 @@ dependencies = [
 [project.optional-dependencies]
 api = ["fastapi>=0.110", "uvicorn[standard]>=0.29"]
 pipeline = ["httpx>=0.27"]
-bresil = ["httpx>=0.27", "airportsdata>=20240101", "holidays>=0.50"]
-dev = ["pytest>=8", "ruff>=0.5", "httpx>=0.27", "fastapi>=0.110", "airportsdata>=20240101", "holidays>=0.50"]
+bresil = ["httpx>=0.27", "holidays>=0.50"]
+dev = ["pytest>=8", "ruff>=0.5", "httpx>=0.27", "fastapi>=0.110", "holidays>=0.50"]
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -25,7 +25,7 @@ build-backend = "setuptools.build_meta"
 packages = ["flightdelay"]
 
 [tool.setuptools.package-data]
-flightdelay = ["airports.csv"]
+flightdelay = ["airports.csv", "airports_br.csv"]
 
 [tool.ruff]
 line-length = 120
