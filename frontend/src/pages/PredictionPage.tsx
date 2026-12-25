@@ -66,7 +66,17 @@ export function PredictionPage() {
     </button>
   );
 
-  if (q.isPending) return <Panel label={t("pred.loading")}>{back}<Loading text={t("pred.loading")} /></Panel>;
+  if (q.isPending) {
+    return (
+      <Panel label={t("pred.loading")}>
+        {back}
+        <h1 className="vol font-display text-[40px] leading-[1.05] font-bold">
+          {search.from} → {search.to}
+        </h1>
+        <Loading text={t("pred.loading")} />
+      </Panel>
+    );
+  }
   if (q.isError || !p) {
     const msg = q.error instanceof ApiError && q.error.status === 422 ? q.error.message : t("error.generic");
     return (
@@ -107,7 +117,7 @@ export function PredictionPage() {
       <Panel label={`${p.flight.origin} → ${p.flight.dest}`}>
         {back}
         <div>
-          <h1 className="font-display text-[40px] leading-[1.05] font-bold">
+          <h1 className="vol font-display text-[40px] leading-[1.05] font-bold">
             {p.flight.origin} → {p.flight.dest}
           </h1>
           <p className="mt-1 text-[15px] text-soft">

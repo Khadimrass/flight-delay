@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { HourBars } from "../components/Charts";
 import { Icon } from "../components/Icon";
+import { MorphLink } from "../components/MorphLink";
 import { useMapScene } from "../lib/mapScene";
 import { ErrorBox, Loading, Panel } from "../components/Panel";
 import { defaultSearch, searchToUrl } from "../lib/search";
@@ -81,8 +82,10 @@ export function AirportPage() {
         <ul className="m-0 list-none p-0">
           {a.destinations.slice(0, 6).map((d) => (
             <li key={d.code}>
-              <Link
+              <MorphLink
                 to={searchToUrl({ ...defaultSearch(), from: a.code, to: d.code })}
+                grow="li"
+                into=".vol"
                 className="grid grid-cols-[52px_minmax(0,1fr)_64px] items-center gap-3 border-t border-line py-2 text-ink no-underline hover:bg-paper"
               >
                 <span className="font-mono text-[15px] font-bold">{d.code}</span>
@@ -93,7 +96,7 @@ export function AirportPage() {
                   </span>
                 </span>
                 <span className="text-right font-mono text-[15px] font-bold">{pct(d.late, lang)}</span>
-              </Link>
+              </MorphLink>
             </li>
           ))}
         </ul>

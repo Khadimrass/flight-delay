@@ -48,7 +48,7 @@ export function ModelPage() {
       <main className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 pt-12 pb-16 md:px-8">
         <div className="max-w-[720px]">
           <p className="text-sm font-bold text-accent">{t("model.kicker")}</p>
-          <h1 className="mt-2 font-display text-[44px] leading-[1.02] font-bold md:text-[52px]">{t("model.title")}</h1>
+          <h1 className="masked mt-2 font-display text-[44px] leading-[1.02] font-bold md:text-[52px]">{t("model.title")}</h1>
           <p className="mt-4 text-lg leading-relaxed text-soft">{t("model.intro")}</p>
         </div>
 

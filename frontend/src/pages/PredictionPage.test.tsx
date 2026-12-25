@@ -51,7 +51,7 @@ afterEach(() => vi.unstubAllGlobals());
 it("affiche le risque, son niveau et ses raisons", async () => {
   const calls = setup();
   expect(await screen.findByRole("heading", { name: "ORD → LGA" })).toBeInTheDocument();
-  expect(screen.getAllByRole("img", { name: "28 %" })[0]).toBeInTheDocument();
+  expect((await screen.findAllByRole("img", { name: "28 %" }))[0]).toBeInTheDocument();
   expect(screen.getByText("Risque moyen")).toBeInTheDocument();
   expect(screen.getByText("Trafic au départ")).toBeInTheDocument();
   expect(calls[0]).toMatchObject({ origin: "ORD", dest: "LGA", dep_time: "18:30", lang: "fr" });
@@ -61,7 +61,7 @@ it("recalcule quand on choisit une autre heure sur la courbe", async () => {
   const user = userEvent.setup();
   const calls = setup();
   await screen.findByRole("heading", { name: "ORD → LGA" });
-  const six = screen.getAllByRole("button", { name: /Départ à 6 h/ })[0];
+  const six = (await screen.findAllByRole("button", { name: /Départ à 6 h/ }))[0];
   await user.click(six);
   expect(await screen.findAllByRole("img", { name: "11 %" })).not.toHaveLength(0);
   expect(calls.at(-1)).toMatchObject({ dep_time: "06:00" });

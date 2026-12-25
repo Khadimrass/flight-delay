@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { MapShell } from "./components/MapShell";
+import { ScrollToTop } from "./components/ScrollToTop";
 import { AirportPage } from "./pages/AirportPage";
 import { MapPage } from "./pages/MapPage";
 import { NotFound } from "./pages/NotFound";
@@ -11,21 +12,24 @@ const ModelPage = lazy(() => import("./pages/ModelPage").then((m) => ({ default:
 
 export default function App() {
   return (
-    <Routes>
-      <Route element={<MapShell />}>
-        <Route index element={<MapPage />} />
-        <Route path="aeroport/:code" element={<AirportPage />} />
-        <Route path="prediction" element={<PredictionPage />} />
-      </Route>
-      <Route
-        path="modele"
-        element={
-          <Suspense fallback={null}>
-            <ModelPage />
-          </Suspense>
-        }
-      />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route element={<MapShell />}>
+          <Route index element={<MapPage />} />
+          <Route path="aeroport/:code" element={<AirportPage />} />
+          <Route path="prediction" element={<PredictionPage />} />
+        </Route>
+        <Route
+          path="modele"
+          element={
+            <Suspense fallback={null}>
+              <ModelPage />
+            </Suspense>
+          }
+        />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
   );
 }

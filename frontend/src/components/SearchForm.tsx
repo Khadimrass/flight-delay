@@ -17,6 +17,7 @@ export function SearchForm({ initial }: { initial?: Partial<SearchValues> }) {
   const meta = useQuery({ queryKey: ["meta"], queryFn: api.meta, staleTime: Infinity });
   const [v, setV] = useState<SearchValues>({ ...defaultSearch(), ...initial });
   const [error, setError] = useState<string | null>(null);
+  const [turns, setTurns] = useState(0);
   const airports = map.data?.airports ?? [];
   const set = (patch: Partial<SearchValues>) => setV((x) => ({ ...x, ...patch }));
 
@@ -36,10 +37,15 @@ export function SearchForm({ initial }: { initial?: Partial<SearchValues> }) {
         <button
           type="button"
           aria-label={t("form.swap")}
-          onClick={() => set({ from: v.to, to: v.from })}
+          onClick={() => {
+            set({ from: v.to, to: v.from });
+            setTurns((n) => n + 1);
+          }}
           className="flex h-12 w-11 flex-none items-center justify-center rounded-xl border-[1.5px] border-line bg-card text-ink"
         >
-          <Icon name="swap" size={18} />
+          <span className="flex transition-transform duration-300" style={{ transform: `rotate(${turns * 180}deg)` }}>
+            <Icon name="swap" size={18} />
+          </span>
         </button>
         <AirportInput label={t("form.to")} airports={airports} value={v.to} onChange={(to) => set({ to })} />
       </div>

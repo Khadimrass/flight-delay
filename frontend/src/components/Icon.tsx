@@ -32,3 +32,13 @@ export function Icon({ name, size = 20, className }: { name: IconName; size?: nu
     </svg>
   );
 }
+
+/** Deux icônes superposées : l'une se fond dans l'autre quand `on` change. */
+export function SwapIcon({ from, to, on, size }: { from: IconName; to: IconName; on: boolean; size?: number }) {
+  return (
+    <span className={`swap ${on ? "is-on" : ""}`}>
+      <Icon name={from} size={size} />
+      <Icon name={to} size={size} />
+    </span>
+  );
+}

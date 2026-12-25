@@ -1,7 +1,7 @@
 import { NavLink, Link } from "react-router-dom";
 import { useI18n } from "../lib/i18n";
 import { useTheme } from "../lib/theme";
-import { Icon } from "./Icon";
+import { Icon, SwapIcon } from "./Icon";
 
 export function Header() {
   const { t, lang, setLang } = useI18n();
@@ -43,7 +43,7 @@ export function Header() {
               type="button"
               aria-pressed={lang === l}
               onClick={() => setLang(l)}
-              className={`min-h-[34px] rounded-full px-3 text-[13px] font-bold uppercase ${
+              className={`min-h-10 rounded-full px-3 text-[13px] font-bold uppercase ${
                 lang === l ? "bg-card text-ink shadow-sm" : "text-soft"
               }`}
             >
@@ -57,7 +57,7 @@ export function Header() {
           aria-label={dark ? t("nav.light") : t("nav.dark")}
           className="flex size-11 items-center justify-center rounded-full border border-line bg-card text-ink"
         >
-          <Icon name={dark ? "moon" : "sun"} />
+          <SwapIcon from="sun" to="moon" on={dark} />
         </button>
         <a
           href="https://github.com/Khadimrass/flight-delay"

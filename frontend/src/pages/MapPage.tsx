@@ -26,7 +26,7 @@ export function MapPage() {
     <Panel label={t("home.title")}>
       <div>
         <p className="text-sm font-bold text-accent">{t("home.kicker")}</p>
-        <h1 className="mt-2 font-display text-[40px] leading-[1.02] font-bold tracking-tight md:text-[44px]">{t("home.title")}</h1>
+        <h1 className="masked mt-2 font-display text-[40px] leading-[1.02] font-bold tracking-tight md:text-[44px]">{t("home.title")}</h1>
         <p className="mt-3 text-base leading-relaxed text-soft">{t("home.lede")}</p>
       </div>
       <SearchForm />
