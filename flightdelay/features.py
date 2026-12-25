@@ -47,10 +47,12 @@ LABELS = {
 }
 
 
-def holiday_distance(dates: pd.Series, cap: int = 10) -> pd.Series:
-    """Nombre de jours jusqu'au jour férié fédéral américain le plus proche (plafonné)."""
+def holiday_distance(dates: pd.Series, cap: int = 10, holidays: pd.DatetimeIndex | None = None) -> pd.Series:
+    """Nombre de jours jusqu'au jour férié le plus proche, plafonné (fériés fédéraux américains par défaut)."""
     d = pd.to_datetime(dates)
-    hol = USFederalHolidayCalendar().holidays(d.min() - pd.Timedelta(days=40), d.max() + pd.Timedelta(days=40))
+    hol = holidays
+    if hol is None:
+        hol = USFederalHolidayCalendar().holidays(d.min() - pd.Timedelta(days=40), d.max() + pd.Timedelta(days=40))
     if len(hol) == 0:
         return pd.Series(cap, index=dates.index, dtype="int16")
     uniq = pd.Series(pd.to_datetime(d.unique()))
@@ -61,7 +63,7 @@ def holiday_distance(dates: pd.Series, cap: int = 10) -> pd.Series:
     return d.map(mapping).astype("int16")
 
 
-def add_features(df: pd.DataFrame) -> pd.DataFrame:
+def add_features(df: pd.DataFrame, holidays: pd.DatetimeIndex | None = None) -> pd.DataFrame:
     """Ajoute les variables calculées à partir du programme des vols (vols annulés compris)."""
     out = df.copy()
     out["month"] = out["flight_date"].dt.month.astype("int8")
@@ -82,7 +84,7 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
     out["tail_legs_day"] = np.nan
     out.loc[has_tail, "tail_leg"] = g.rank(method="first")
     out.loc[has_tail, "tail_legs_day"] = g.transform("size")
-    out["holiday_days"] = holiday_distance(out["flight_date"])
+    out["holiday_days"] = holiday_distance(out["flight_date"], holidays=holidays)
 
     for col in ("origin_hour_deps", "dest_hour_arrs", "origin_day_deps"):
         out[col] = out[col].astype("int32")

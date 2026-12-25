@@ -1,0 +1,33 @@
+name: Essai Brésil
+
+# Essai sur la branche « bresil » seulement : télécharge les données de l'ANAC, entraîne, affiche les scores.
+# Ne publie aucune release et ne touche pas au site.
+on:
+  push:
+    branches: [bresil]
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[bresil]"
+      - uses: actions/cache@v4
+        with:
+          path: data/bresil
+          key: anac-${{ github.run_id }}
+          restore-keys: anac-
+      - run: python -m flightdelay.bresil --months 25 --tests 3
+      - run: cat essai-bresil/rapport.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: essai-bresil
+          path: essai-bresil/rapport.*

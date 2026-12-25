@@ -107,9 +107,15 @@ def group_stats(df: pd.DataFrame, by: str) -> list[dict]:
     ]
 
 
-def train(data_dir: Path, out: Path, max_train_rows: int = 6_000_000, num_rounds: int = 3000) -> dict:
+def train(
+    data_dir: Path,
+    out: Path,
+    max_train_rows: int = 6_000_000,
+    num_rounds: int = 3000,
+    holidays: pd.DatetimeIndex | None = None,
+) -> dict:
     out.mkdir(parents=True, exist_ok=True)
-    df = add_features(load_months(data_dir))
+    df = add_features(load_months(data_dir), holidays)
     train_df, valid_df, test_df, months = split_by_month(df)
     fit, val, tst = (d[d["late"].notna()] for d in (train_df, valid_df, test_df))
     if len(fit) > max_train_rows:
