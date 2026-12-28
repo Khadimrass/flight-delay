@@ -1,21 +1,13 @@
 # Ponctuel : ce vol sera-t-il en retard ?
 
+**Français** | [English](README.en.md)
+
 **Un modèle de machine learning estime le risque qu'un vol arrive avec 15 minutes de retard ou plus, et explique pourquoi.**
 Deux pays, un modèle chacun : les **États-Unis** (données du ministère américain des Transports) et le **Brésil** (données de
 l'ANAC, l'aviation civile brésilienne). Mis à jour chaque mois par une chaîne automatique sur GitHub Actions.
 
-**Démo : https://flight-delay-lv0s.onrender.com** (instance gratuite : le premier chargement peut prendre une minute si elle
-dormait). Documentation de l'API : https://flight-delay-lv0s.onrender.com/api/docs
-
-> *English summary — Flight delay risk model and interactive map on the U.S. BTS On-Time Performance dataset (25 months, ~14 M flights).
-> LightGBM with native categorical features, strict time-based split (train / validation month / unseen test month),
-> isotonic calibration, per-prediction explanations from tree SHAP contributions. Only schedule-time features are used
-> (no same-day weather, no previous-leg delay), so predictions are available days in advance. A monthly GitHub Actions
-> pipeline downloads the newest BTS data, retrains, evaluates and publishes the model as a release asset; a FastAPI
-> service and a React + TypeScript front end (Vite, Tailwind CSS, TanStack Query, d3-geo, Motion, French/English, dark mode)
-> serve the demo. Test AUC 0.709 vs 0.650 for a carrier × hour baseline; the 10 % riskiest
-> flights are late 49.8 % of the time vs 22.9 % on average. The same pipeline also covers Brazil (ANAC data, 25 months,
-> ~1.6 M flights): test AUC 0.681 vs 0.604 for the baseline.*
+**En ligne, en français et en anglais : https://flight-delay-lv0s.onrender.com** (instance gratuite : le premier
+chargement peut prendre une minute si elle dormait). Documentation de l'API : https://flight-delay-lv0s.onrender.com/api/docs
 
 ![La carte : aéroports colorés selon leur taux de retard, routes les plus fréquentées, recherche d'un vol](docs/carte.png)
 
@@ -38,7 +30,7 @@ Test sur **septembre 2026** (563 591 vols jamais vus), entraînement sur septemb
 |---|---|---|---|
 | **Modèle LightGBM** | **0,709** | **0,403** | **0,161** |
 | Règle simple : taux de retard de la compagnie à cette heure | 0,650 | 0,327 | 0,168 |
-| Hasard | 0,500 | 0,229 | — |
+| Hasard | 0,500 | 0,229 | |
 
 - 22,9 % des vols du mois de test sont arrivés en retard. Parmi les **10 % de vols jugés les plus risqués, 49,8 %** l'ont été,
   plus du double.
@@ -122,10 +114,11 @@ React 19 et TypeScript, construit avec Vite, servi par l'API FastAPI (une seule 
 - **Carte en SVG** avec d3-geo (projection Albers USA) et les frontières de us-atlas, simplifiées à 27 Ko. La carte reste
   en place quand on change d'écran ; chaque écran choisit ce qu'elle montre. Routes animées avec **Motion**, avion qui
   parcourt la route de la prédiction.
-- **Français et anglais** : les textes du site et les explications renvoyées par l'API.
+- **Français et anglais** : les textes du site, les explications et les erreurs renvoyées par l'API. La langue suit celle du
+  navigateur, le choix est gardé, et `?lang=en` ouvre le site en anglais.
 - **Accessibilité** : champ d'aéroport en combobox (flèches, Entrée, Échap), cibles d'au moins 44 px, aéroports
   principaux atteignables au clavier, animations coupées si le système le demande.
-- **Tests** : Vitest et Testing Library (échelle de risque, recherche d'aéroport, formats, saisie au clavier, page de
+- **Tests** : Vitest et Testing Library (échelle de risque, recherche d'aéroport, formats, langues, saisie au clavier, page de
   prédiction avec une API simulée). Lint avec oxlint.
 
 ![Mode sombre](docs/sombre.png)
@@ -182,6 +175,7 @@ npm test
 ```
 flightdelay/
 ├── data.py         lecture des fichiers BTS, nettoyage, cible
+├── bresil.py       le même travail pour les fichiers de l'ANAC (Brésil)
 ├── download.py     téléchargement des derniers mois publiés
 ├── features.py     variables : heure, trafic prévu, journée de l'avion, jours fériés
 ├── train.py        entraînement, calibration, évaluation, artefacts
@@ -198,8 +192,8 @@ tests/              pytest
 
 ## Limites
 
-- Vols intérieurs américains uniquement : c'est la seule base publique qui donne l'heure réelle de chaque vol. En Europe ou
-  en Turquie, seules des moyennes sont publiées.
+- Vols intérieurs des États-Unis et du Brésil uniquement : leurs données publiques donnent l'heure réelle de chaque vol. En
+  Europe ou en Turquie, seules des moyennes sont publiées.
 - La prédiction d'un vol futur remplace le trafic et la journée de l'avion par leurs valeurs habituelles pour cette route,
   ce jour de la semaine et cette heure.
 - Les causes affichées sont celles déclarées par les compagnies à BTS.
