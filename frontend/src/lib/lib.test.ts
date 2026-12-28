@@ -1,8 +1,8 @@
 import { matchAirports } from "./airports";
 import type { MapAirport } from "./api";
 import { countryFromPath, samePage } from "./country";
-import { num, pct } from "./format";
-import { translate } from "./i18n";
+import { labelled, num, pct } from "./format";
+import { forgetLangInUrl, FR, guessLang, type Key, translate } from "./i18n";
 import { calibration, oneIn, riskColor, riskLevel } from "./risk";
 
 const ap = (code: string, city: string, name: string, flights: number): MapAirport => ({ code, city, name, flights, lat: 0, lon: 0, late: 0.2 });
@@ -95,5 +95,31 @@ describe("pays", () => {
     expect(translate("fr", "home.lede", undefined, "br")).toContain("vols brésiliens");
     expect(translate("fr", "home.lede")).toContain("vols américains");
     expect(translate("en", "form.submit", undefined, "br")).toBe("Estimate the risk");
+  });
+});
+
+describe("langue", () => {
+  it("suit l'adresse, puis le choix gardé, puis le navigateur", () => {
+    expect(guessLang("?lang=en", "fr", "fr-FR")).toBe("en");
+    expect(guessLang("?from=ORD&lang=fr", null, "en-US")).toBe("fr");
+    expect(guessLang("?lang=tr", "fr", "en-US")).toBe("fr");
+    expect(guessLang("", null, "fr")).toBe("fr");
+    expect(guessLang("", null, "tr-TR")).toBe("en");
+  });
+
+  it("oublie la langue du lien après un clic, sans perdre le reste de l'adresse", () => {
+    window.history.replaceState(null, "", "/prediction?from=ORD&lang=en&to=LGA");
+    forgetLangInUrl();
+    expect(window.location.search).toBe("?from=ORD&to=LGA");
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("n'a aucun texte français du côté anglais", () => {
+    const french = /[éèêàùçœ]| [:;?!%]|\b(le|la|les|des|du|une|pour|dans|vols?|retards?)\b/i;
+    for (const country of ["us", "br"] as const) {
+      const left = (Object.keys(FR) as Key[]).map((k) => translate("en", k, undefined, country)).filter((s) => french.test(s));
+      expect(left).toEqual([]);
+    }
+    expect(labelled("ORD", "22%", "en")).toBe("ORD: 22%");
   });
 });

@@ -1,25 +1,26 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Lang } from "./api";
 import type { Country } from "./country";
-import { I18nCtx, LANG_STORAGE, makeI18n } from "./i18n";
+import { forgetLangInUrl, guessLang, I18nCtx, LANG_STORAGE, makeI18n, translate } from "./i18n";
 
-function initialLang(): Lang {
+function savedLang(): string | null {
   try {
-    const saved = localStorage.getItem(LANG_STORAGE);
-    if (saved === "fr" || saved === "en") return saved;
+    return localStorage.getItem(LANG_STORAGE);
   } catch {
-    /* stockage indisponible */
+    return null; // stockage indisponible
   }
-  return typeof navigator !== "undefined" && navigator.language?.startsWith("fr") ? "fr" : "en";
 }
 
 export function I18nProvider({ children, initial, country = "us" }: { children: ReactNode; initial?: Lang; country?: Country }) {
-  const [lang, setLangState] = useState<Lang>(() => initial ?? initialLang());
+  const [lang, setLangState] = useState<Lang>(() => initial ?? guessLang(window.location.search, savedLang(), navigator.language));
   useEffect(() => {
     document.documentElement.lang = lang;
-  }, [lang]);
+    document.title = translate(lang, "doc.title", undefined, country);
+    document.querySelector('meta[name="description"]')?.setAttribute("content", translate(lang, "doc.description", undefined, country));
+  }, [lang, country]);
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
+    forgetLangInUrl();
     try {
       localStorage.setItem(LANG_STORAGE, l);
     } catch {

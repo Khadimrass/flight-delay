@@ -2,7 +2,9 @@ import { createContext, useContext } from "react";
 import type { Lang } from "./api";
 import type { Country } from "./country";
 
-const fr = {
+export const FR = {
+  "doc.title": "Ponctuel : ce vol sera-t-il en retard\u00a0?",
+  "doc.description": "Ponctuel estime le risque de retard d'un vol à partir de 14 millions de vols américains, et explique pourquoi.",
   "nav.map": "Carte",
   "nav.predict": "Prédire",
   "nav.model": "Le modèle",
@@ -67,6 +69,7 @@ const fr = {
   "pred.notOperated": "{carrier} n'a pas opéré cette route ces derniers mois : l'estimation reste théorique.",
   "pred.missing": "Choisis un départ, une arrivée, une date et une heure.",
   "pred.loading": "Calcul du risque…",
+  "pred.invalid": "La date ou l'heure de cette adresse est illisible. Modifie la recherche.",
   "pred.hourAria": "Départ à {h} : risque {v}",
 
   "model.kicker": "Le modèle",
@@ -117,9 +120,11 @@ const fr = {
   "notFound.back": "Revenir à la carte",
 };
 
-export type Key = keyof typeof fr;
+export type Key = keyof typeof FR;
 
 const en: Record<Key, string> = {
+  "doc.title": "Ponctuel: will this flight be late?",
+  "doc.description": "Ponctuel estimates the risk of a flight delay from 14 million U.S. flights, and explains why.",
   "nav.map": "Map",
   "nav.predict": "Predict",
   "nav.model": "The model",
@@ -184,6 +189,7 @@ const en: Record<Key, string> = {
   "pred.notOperated": "{carrier} has not flown this route in recent months: the estimate is theoretical.",
   "pred.missing": "Choose a departure, an arrival, a date and a time.",
   "pred.loading": "Computing the risk…",
+  "pred.invalid": "The date or time in this address cannot be read. Edit the search.",
   "pred.hourAria": "Departure at {h}: risk {v}",
 
   "model.kicker": "The model",
@@ -267,6 +273,7 @@ const byCountry: Record<Country, Record<Lang, Partial<Record<Key, string>>>> = {
   us: { fr: {}, en: {} },
   br: {
     fr: {
+      "doc.description": "Ponctuel estime le risque de retard d'un vol à partir de deux ans de vols brésiliens, et explique pourquoi.",
       "home.lede": "Un modèle entraîné sur deux ans de vols brésiliens estime le risque, des semaines avant le départ, et explique pourquoi.",
       "map.label": "Carte des aéroports brésiliens colorés selon leur taux de retard",
       "pred.note": "Le trafic à l'aéroport prend sa valeur habituelle pour ce jour et cette heure. Les heures sont locales.",
@@ -276,6 +283,7 @@ const byCountry: Record<Country, Record<Lang, Partial<Record<Key, string>>>> = {
       "model.credit": "Données : ANAC, Voo Regular Ativo (aviation civile brésilienne). Aéroports : airportsdata. Carte : Natural Earth.",
     },
     en: {
+      "doc.description": "Ponctuel estimates the risk of a flight delay from two years of Brazilian flights, and explains why.",
       "home.lede": "A model trained on two years of Brazilian flights estimates the risk weeks before departure, and explains why.",
       "map.label": "Map of Brazilian airports colored by delay rate",
       "pred.note": "Airport traffic uses its usual value for this day and time. Times are local.",
@@ -287,12 +295,12 @@ const byCountry: Record<Country, Record<Lang, Partial<Record<Key, string>>>> = {
   },
 };
 
-const dicts: Record<Lang, Record<Key, string>> = { fr, en };
+const dicts: Record<Lang, Record<Key, string>> = { fr: FR, en };
 
 export type Vars = Record<string, string | number>;
 
 export function translate(lang: Lang, key: Key, vars?: Vars, country: Country = "us"): string {
-  let s = byCountry[country][lang][key] ?? dicts[lang][key] ?? fr[key];
+  let s = byCountry[country][lang][key] ?? dicts[lang][key] ?? FR[key];
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
   if (lang === "fr") s = s.replace(/\bde (?=avril|août|octobre)/g, "d'"); // « vols d'octobre »
   return s;
@@ -310,6 +318,20 @@ export interface I18n {
 
 export const I18nCtx = createContext<I18n | null>(null);
 export const LANG_STORAGE = "ponctuel-lang";
+
+const valid = (x: string | null): Lang | null => (x === "fr" || x === "en" ? x : null);
+
+/** D'abord l'adresse (?lang=en, pour un lien envoyé), puis le choix gardé, puis la langue du navigateur. */
+export const guessLang = (search: string, saved: string | null, browser: string): Lang =>
+  valid(new URLSearchParams(search).get("lang")) ?? valid(saved) ?? (/^fr\b/i.test(browser) ? "fr" : "en");
+
+/** Un clic sur FR ou EN l'emporte sur la langue du lien : sans cela, elle reviendrait au rechargement. */
+export function forgetLangInUrl() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("lang")) return;
+  url.searchParams.delete("lang");
+  window.history.replaceState(window.history.state, "", url);
+}
 
 export function makeI18n(lang: Lang, setLang: (l: Lang) => void, country: Country): I18n {
   return {

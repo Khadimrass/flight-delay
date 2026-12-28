@@ -114,6 +114,7 @@ export interface Stats {
   };
 }
 
+/** Le message vient du serveur, dans la langue demandée ; vide quand la requête elle-même est mal formée. */
 export class ApiError extends Error {
   readonly status: number;
   constructor(message: string, status: number) {
@@ -126,8 +127,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, init);
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const detail = Array.isArray(body.detail) ? body.detail.map((d: { msg: string }) => d.msg).join(" ; ") : body.detail;
-    throw new ApiError(detail || `HTTP ${res.status}`, res.status);
+    const detail = typeof body.detail === "string" ? body.detail : "";
+    throw new ApiError(detail, res.status);
   }
   return body as T;
 }

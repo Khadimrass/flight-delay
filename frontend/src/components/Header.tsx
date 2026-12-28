@@ -44,6 +44,8 @@ export function Header() {
             <button
               key={l}
               type="button"
+              lang={l}
+              aria-label={l === "fr" ? "Français" : "English"}
               aria-pressed={lang === l}
               onClick={() => setLang(l)}
               className={`min-h-10 rounded-full px-3 text-[13px] font-bold uppercase ${

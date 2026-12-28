@@ -78,7 +78,7 @@ export function PredictionPage() {
     );
   }
   if (q.isError || !p) {
-    const msg = q.error instanceof ApiError && q.error.status === 422 ? q.error.message : t("error.generic");
+    const msg = q.error instanceof ApiError && q.error.status === 422 ? q.error.message || t("pred.invalid") : t("error.generic");
     return (
       <Panel label={t("nav.predict")}>
         {back}
