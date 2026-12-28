@@ -1,5 +1,5 @@
 import type { Factor, Lang } from "../lib/api";
-import { hourLabel, pct } from "../lib/format";
+import { hourLabel, labelled, pct } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { riskColor } from "../lib/risk";
 
@@ -19,7 +19,7 @@ export function HourBars({ rows, label }: { rows: { hour: number; late: number; 
         return (
           <g key={r.hour}>
             <rect x={x} y={H - 20 - bh} width={step * 0.7} height={bh} rx={2} fill={riskColor(r.late)}>
-              <title>{`${hourLabel(r.hour, lang)} : ${pct(r.late, lang)}`}</title>
+              <title>{labelled(hourLabel(r.hour, lang), pct(r.late, lang), lang)}</title>
             </rect>
             {r.hour % 3 === 0 && (
               <text x={x + step * 0.35} y={H - 4} textAnchor="middle" fontSize={11} fill="var(--soft)">

@@ -8,7 +8,7 @@ import brTopo from "../assets/br-states.json";
 import usTopo from "../assets/us-states.json";
 import type { MapAirport } from "../lib/api";
 import { inCountry, type Country } from "../lib/country";
-import { cityOnly, monthName, num, pct } from "../lib/format";
+import { cityOnly, labelled, monthName, num, pct } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { riskColor } from "../lib/risk";
 import { placeLabels, spread } from "../lib/spread";
@@ -159,7 +159,7 @@ export function CountryMap({ country, airports, scene, month, padding }: Props) 
               <Link
                 key={a.code}
                 to={inCountry(country, `/aeroport/${a.code}`)}
-                aria-label={`${a.code}, ${a.city} : ${pct(a.late, lang)}`}
+                aria-label={labelled(`${a.code}, ${a.city}`, pct(a.late, lang), lang)}
                 onFocus={() => setHover(a.code)}
                 onBlur={() => setHover(null)}
               >

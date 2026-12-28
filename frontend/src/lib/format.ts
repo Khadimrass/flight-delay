@@ -20,6 +20,9 @@ export const monthName = (ym: string, lang: Lang) => {
 
 export const hourLabel = (h: number, lang: Lang) => (lang === "fr" ? `${h} h` : `${((h + 11) % 12) + 1} ${h < 12 ? "am" : "pm"}`);
 
+/** « ORD : 22 % » en français, « ORD: 22% » en anglais. */
+export const labelled = (name: string, value: string, lang: Lang) => `${name}${lang === "fr" ? "\u00a0: " : ": "}${value}`;
+
 /** Ville sans l'État : « Chicago, IL » → « Chicago ». */
 export const cityOnly = (city: string) => city.split(",")[0];
 
