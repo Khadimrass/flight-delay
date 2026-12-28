@@ -53,7 +53,14 @@ GROUPS = {
 
 
 class UnknownRoute(ValueError):
-    pass
+    """Route, aéroport ou compagnie absents des données. Le message existe dans les deux langues du site."""
+
+    def __init__(self, fr: str, en: str):
+        super().__init__(fr)
+        self.en = en
+
+    def message(self, lang: str) -> str:
+        return self.en if lang == "en" else str(self)
 
 
 @dataclass
@@ -227,7 +234,7 @@ class Predictor:
         f = self.flights[self.flights["origin"] == code]
         scored = f[f["late"].notna()]
         if scored.empty:
-            raise UnknownRoute(f"Aéroport inconnu : {code}.")
+            raise UnknownRoute(f"Aéroport inconnu : {code}.", f"Unknown airport: {code}.")
         by_hour = scored.groupby("dep_hour", observed=True)["late"].agg(["mean", "size"])
         dests = (
             scored.groupby("dest", observed=True).agg(flights=("late", "size"), late=("late", "mean"), risk=("risk", "mean"))
@@ -325,9 +332,12 @@ class Predictor:
         lk = self.lookups
         route = lk["route"][(lk["route"]["origin"] == origin) & (lk["route"]["dest"] == dest)]
         if route.empty:
-            raise UnknownRoute(f"Aucun vol {origin} → {dest} dans les données récentes.")
+            raise UnknownRoute(
+                f"Aucun vol {origin} → {dest} dans les données récentes.",
+                f"No flight {origin} → {dest} in the recent data.",
+            )
         if carrier not in self.categories["carrier"]:
-            raise UnknownRoute(f"Compagnie inconnue : {carrier}.")
+            raise UnknownRoute(f"Compagnie inconnue : {carrier}.", f"Unknown airline: {carrier}.")
         rc = lk["route_carrier"]
         operated = int(
             rc[(rc["origin"] == origin) & (rc["dest"] == dest) & (rc["carrier"] == carrier)]["flights"].sum()

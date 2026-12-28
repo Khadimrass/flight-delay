@@ -89,3 +89,20 @@ def test_airport(client):
 
 def test_unknown_api_route_is_404(client):
     assert client.get("/api/nope").status_code == 404
+
+
+def test_errors_follow_the_language(client):
+    body = {"carrier": "B6", "origin": "ORD", "dest": "XXX", "date": "2026-12-23", "dep_time": "19:10"}
+    assert client.post("/api/predict", json=body).json()["detail"].startswith("Aucun vol ORD → XXX")
+    assert client.post("/api/predict", json={**body, "lang": "en"}).json()["detail"].startswith("No flight ORD → XXX")
+    unknown = {**body, "dest": "JFK", "carrier": "ZZ", "lang": "en"}
+    assert client.post("/api/predict", json=unknown).json()["detail"] == "Unknown airline: ZZ."
+    assert client.get("/api/airports/XXX", params={"lang": "en"}).json()["detail"] == "Unknown airport: XXX."
+
+
+def test_explanations_never_mix_languages(client):
+    body = {"carrier": "B6", "origin": "ORD", "dest": "JFK", "date": "2026-12-23", "dep_time": "19:10"}
+    fr = client.post("/api/predict", json=body).json()
+    en = client.post("/api/predict", json={**body, "lang": "en"}).json()
+    assert fr["risk"] == en["risk"] and [f["key"] for f in fr["factors"]] == [f["key"] for f in en["factors"]]
+    assert {f["label"] for f in fr["factors"]}.isdisjoint(f["label"] for f in en["factors"])

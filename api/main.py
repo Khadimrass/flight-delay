@@ -158,7 +158,7 @@ def random_flight(p: Model, late: bool | None = None, lang: Lang = "fr") -> dict
 @app.get("/api/flights/{flight_id}")
 def flight(p: Model, flight_id: int, lang: Lang = "fr") -> dict:
     if flight_id not in p.flights.index:
-        raise HTTPException(404, "Vol introuvable")
+        raise HTTPException(404, "Flight not found" if lang == "en" else "Vol introuvable")
     return p.real_flight(flight_id, lang=lang)
 
 
@@ -169,7 +169,7 @@ def predict(q: WhatIf) -> dict:
     try:
         result = p.what_if(q.carrier, q.origin, q.dest, q.date, h * 60 + m, lang=q.lang, by_hour=True)
     except UnknownRoute as err:
-        raise HTTPException(422, str(err)) from err
+        raise HTTPException(422, err.message(q.lang)) from err
     result["base_rate"] = p.metrics["base_rate_test"]
     return result
 
@@ -185,11 +185,11 @@ def map_data(p: Model) -> dict:
 
 
 @app.get("/api/airports/{code}")
-def airport(p: Model, code: str) -> dict:
+def airport(p: Model, code: str, lang: Lang = "fr") -> dict:
     try:
         data = p.airport(code)
     except UnknownRoute as err:
-        raise HTTPException(404, str(err)) from err
+        raise HTTPException(404, err.message(lang)) from err
     data["base_rate"] = p.metrics["base_rate_test"]
     data["month"] = p.metrics["months"]["test"]
     return data
